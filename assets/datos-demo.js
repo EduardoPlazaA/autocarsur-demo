@@ -40,8 +40,11 @@ window.ACS_DEMO = (function () {
     ['FL-LEN-SEG','Lentes de seguridad claros','Seguridad','Lentes',F,'UNIDAD',2490,13],
     ['FL-CAN-5','Candado de bronce 40 mm','Cerrajería','Candados',F,'UNIDAD',6490,6]
   ];
+  // Sin fotos propias en la demo: cada ficha usa la imagen referencial de su tipo.
+  // Con datos reales, img viene de Bicom (img_one) o del catálogo del fabricante.
+  var FOTOS = {};
   var productos = p.map(function (x, i) {
-    return { id: i + 1, codigo: x[0], nombre: x[1], grupo: x[2], subgrupo: x[3], linea: x[4], unidad: x[5], precio: x[6], stock: x[7] };
+    return { id: i + 1, codigo: x[0], nombre: x[1], grupo: x[2], subgrupo: x[3], linea: x[4], unidad: x[5], precio: x[6], stock: x[7], img: FOTOS[x[0]] || '' };
   });
   return {
     productos: productos,

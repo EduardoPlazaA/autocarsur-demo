@@ -84,6 +84,26 @@
     if (s <= 3) return '<span class="stock stock--poco">Quedan ' + s + '</span>';
     return '<span class="stock stock--ok">' + (s > 20 ? '+20' : s) + ' disponibles</span>';
   }
+  /* Imagen del producto: 1) foto propia del producto (Bicom img_one o catálogo del fabricante),
+     2) imagen referencial por tipo (assets/productos/<tipo>.jpg, si existe), 3) ilustración de línea. */
+  function imagenHtml(p, clase) {
+    var I = window.ACS_ICONOS, tipo = I ? I.clave(p) : '';
+    var dibujo = I ? I.svg(p) : '';
+    var ref = '<span class="pimg__ref">Imagen referencial</span>';
+    if (p.img && /^https:\/\//.test(p.img))
+      return '<div class="pimg pimg--foto ' + clase + '" data-dibujo="' + esc(tipo) + '"><img src="' + esc(p.img) + '" alt="' + esc(p.nombre) + '" loading="lazy" decoding="async"></div>';
+    if (I && I.fotos.indexOf(tipo) > -1)
+      return '<div class="pimg pimg--foto ' + clase + '" data-dibujo="' + esc(tipo) + '"><img src="assets/productos/' + tipo + '.jpg" alt="" loading="lazy" decoding="async">' + ref + '</div>';
+    return '<div class="pimg pimg--dibujo ' + clase + '">' + dibujo + ref + '</div>';
+  }
+  // Si una foto no carga, se cambia por la ilustración.
+  document.addEventListener('error', function (e) {
+    var img = e.target; if (!img || img.tagName !== 'IMG') return;
+    var caja = img.closest('.pimg--foto'); if (!caja || !window.ACS_ICONOS) return;
+    var p = porCodigo(caja.closest('[data-cod]') ? caja.closest('[data-cod]').getAttribute('data-cod') : '');
+    caja.className = caja.className.replace('pimg--foto', 'pimg--dibujo');
+    caja.innerHTML = (p ? window.ACS_ICONOS.svg(p) : '') + '<span class="pimg__ref">Imagen referencial</span>';
+  }, true);
   function botonAgregar(p) {
     return '<button class="agregar" type="button" data-agregar="' + esc(p.codigo) + '"' + (p.stock > 0 ? '' : ' disabled') + '>' + (p.stock > 0 ? 'Agregar' : 'Sin stock') + '</button>';
   }
@@ -92,7 +112,7 @@
     var lista = cods.map(porCodigo).filter(Boolean);
     if (!lista.length) return;
     $('#mv-lista').innerHTML = lista.map(function (p, i) {
-      return '<li class="mv__item"><span class="mv__pos" aria-hidden="true">' + (i + 1) + '</span>' +
+      return '<li class="mv__item" data-cod="' + esc(p.codigo) + '"><span class="mv__pos" aria-hidden="true">' + (i + 1) + '</span>' + imagenHtml(p, 'pimg--mv') +
         '<span class="mv__cat">' + esc(p.grupo) + '</span><h3 class="mv__nombre">' + esc(p.nombre) + '</h3>' + stockHtml(p.stock) +
         '<div class="mv__pie"><span class="precio">' + plata(p.precio) + '</span>' + botonAgregar(p) + '</div></li>';
     }).join('');
@@ -121,7 +141,7 @@
     var lista = filtrados(), vis = lista.slice(0, estado.mostrar);
     var g = $('#grilla');
     g.innerHTML = vis.length ? vis.map(function (p, i) {
-      return '<article class="prod" style="animation-delay:' + Math.min(i, 12) * 30 + 'ms">' +
+      return '<article class="prod" data-cod="' + esc(p.codigo) + '" style="animation-delay:' + Math.min(i, 12) * 30 + 'ms">' + imagenHtml(p, 'pimg--prod') +
         '<div class="prod__cab"><span>' + esc(p.subgrupo || p.grupo) + '</span>' + stockHtml(p.stock) + '</div>' +
         '<h3>' + esc(p.nombre) + '</h3><span class="prod__cod">Cód. ' + esc(p.codigo) + (p.unidad ? ' · ' + esc(p.unidad.toLowerCase()) : '') + '</span>' +
         '<div class="prod__pie"><span class="precio">' + plata(p.precio) + '</span>' + botonAgregar(p) + '</div></article>';
