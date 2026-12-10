@@ -48,6 +48,8 @@ window.ACS_ICONOS = (function () {
     return '<svg viewBox="0 0 120 84" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' + D[clave(p)] + '</svg>';
   }
   // Tipos que tienen imagen referencial en assets/productos/<tipo>.jpg (generada o con licencia libre).
-  var fotos = [];
+  // Lámina generada con IA (Gemini) el 10-dic-2026; original en _fuentes/lamina-productos.png.
+  var fotos = ['bidon','botella','filtro','ampolleta','freno','bateria','bujia','plumilla','auto','alicate','destornillador','martillo',
+    'huincha','taladro','broca','disco','tornillo','silicona','cinta','enchufe','guante','lentes','candado','tuerca'];
   return { svg: svg, clave: clave, fotos: fotos };
 })();
