@@ -20,6 +20,7 @@
     renderer = new T.WebGLRenderer({ canvas: canvas, antialias: !movil, alpha: true, powerPreference: 'high-performance' });
   } catch (e) { document.documentElement.classList.add('sin-3d'); return; }
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, movil ? 1.5 : 2));
+  renderer.localClippingEnabled = true;
   if ('outputColorSpace' in renderer) renderer.outputColorSpace = T.SRGBColorSpace;
   renderer.toneMapping = T.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.05;
@@ -54,6 +55,7 @@
   escena.add(luz);
 
   /* ── Materiales ── */
+  function pinturaSuave(c) { return new T.MeshPhysicalMaterial({ color: c, metalness: 0.25, roughness: 0.42, clearcoat: 0.6, clearcoatRoughness: 0.3 }); }
   function pintura(c) { return new T.MeshPhysicalMaterial({ color: c, metalness: 0.45, roughness: 0.28, clearcoat: 1, clearcoatRoughness: 0.06 }); }
   var M = {
     acero: new T.MeshStandardMaterial({ color: 0xb9bdc5, metalness: 1, roughness: 0.3 }),
@@ -93,87 +95,143 @@
   function estrella(cx, r1, r2, n) { var p = new T.Path(); for (var i = 0; i < n * 2; i++) { var a = (i / (n * 2)) * Math.PI * 2, r = i % 2 ? r2 : r1; if (i) p.lineTo(cx + Math.cos(a) * r, Math.sin(a) * r); else p.moveTo(cx + Math.cos(a) * r, Math.sin(a) * r); } p.closePath(); return p; }
   function suave(a, b, t) { var x = Math.min(1, Math.max(0, (t - a) / (b - a))); return x * x * (3 - 2 * x); }
 
-  /* ═════════ AUTOS GENÉRICOS (sin marcas) ═════════ */
-  // Perfil lateral (x = largo, adelante es +x; y = alto). {arco: x} recorta el paso de rueda.
-  var R_RUEDA = 0.36, R_ARCO = 0.45;
-  function perfil(pts) {
-    var s = new T.Shape(), primero = true;
-    pts.forEach(function (p) {
-      if (p.arco !== undefined) { s.absarc(p.arco, R_RUEDA, R_ARCO, Math.PI, 0, true); return; }
-      if (primero) { s.moveTo(p[0], p[1]); primero = false; } else s.lineTo(p[0], p[1]);
-    });
-    s.closePath(); return s;
-  }
-  var TIPOS = {
-    sedan: {
-      color: 0xc8231c, ruedas: [-1.28, 1.3], ancho: 1.7,
-      bajo: [[-2.15, 0.34], { arco: -1.28 }, { arco: 1.3 }, [2.17, 0.34], [2.22, 0.58], [2.12, 0.74], [1.05, 0.84], [-1.55, 0.88], [-2.08, 0.86], [-2.2, 0.6]],
-      vidrio: [[1.08, 0.83], [0.28, 1.3], [-0.8, 1.33], [-1.62, 0.87]],
-      techo: [0.22, -0.78, 1.33], pilar: -0.22, faroY: 0.64
-    },
-    furgon: {
-      color: 0xf1f1ee, ruedas: [-1.45, 1.3], ancho: 1.74,
-      bajo: [[-2.1, 0.34], { arco: -1.45 }, { arco: 1.3 }, [1.98, 0.34], [2.05, 0.6], [1.95, 0.84], [1.25, 0.99], [-2.1, 1.0]],
-      vidrio: [[1.27, 0.98], [0.55, 1.64], [-0.22, 1.66], [-0.22, 0.98]],
-      carga: [[-0.2, 0.98], [-0.2, 1.72], [-2.02, 1.72], [-2.12, 1.6], [-2.12, 0.98]],
-      techo: [0.5, -0.22, 1.67], pilar: null, faroY: 0.7, puerta: -0.75
-    },
-    hatch: {
-      color: 0x1f3d73, ruedas: [-1.25, 1.25], ancho: 1.68,
-      bajo: [[-2.0, 0.34], { arco: -1.25 }, { arco: 1.25 }, [2.02, 0.34], [2.08, 0.56], [2.0, 0.7], [0.95, 0.83], [-1.85, 0.88], [-2.05, 0.7]],
-      vidrio: [[0.97, 0.82], [0.2, 1.3], [-1.25, 1.32], [-1.9, 0.87]],
-      techo: [0.14, -1.22, 1.32], pilar: -0.38, faroY: 0.62
-    }
+  /* ═════════ AUTOS REALES SIN MARCA ═════════
+     Modelos glTF con licencia CC BY (créditos en el pie de página), con logos y letras de marca borrados.
+     Cada auto (~1,7 MB) se baja recién cuando se va a mostrar; el siguiente se precarga después. */
+  var LARGO_AUTO = 4.3;
+  var MODELOS = {
+    sedan: { url: 'assets/autos/sedan.glb', pintura: /^Carro_Pintura$/, color: 0xb3121b, ruedas: /Pneu|Roda|Freio/, vidrio: /^Carro_Vidros$/, faro: /Refletor_Farol/, cola: /Vidros_Vermelhos|Lanterna/ },
+    furgon: { url: 'assets/autos/furgon.glb', pintura: /handleSG/, color: 0xe9ecef, ruedas: /tire|rim1|brakedisc5/, vidrio: /windshield/, faro: /sidelamp|headlight/, cola: /backlight/ },
+    hatch: { url: 'assets/autos/hatch.glb', pintura: /^body$/, color: 0x1d4f9c, ruedas: /^rims$|brakes|tire/, vidrio: /^glass$|d_glass/, faro: /^lights$/, cola: /r_lights|r_glass/ }
   };
-  function crearRueda() {
-    var r = new T.Group(), gira = new T.Group();
-    var llanta = cil(R_RUEDA, R_RUEDA, 0.28, 32, M.goma); llanta.rotation.x = Math.PI / 2; gira.add(llanta);
-    var cara = new T.Shape(); cara.absarc(0, 0, 0.25, 0, Math.PI * 2, false);
-    for (var i = 0; i < 5; i++) { var a = (i / 5) * Math.PI * 2; agujero(cara, Math.cos(a) * 0.15, Math.sin(a) * 0.15, 0.06); }
-    var aro = new T.Mesh(extruir(cara, 0.04, 0.01, 20), M.cromo); aro.position.z = 0.13; gira.add(aro);
-    var disco = cil(0.2, 0.2, 0.03, 28, M.pista); disco.rotation.x = Math.PI / 2; disco.position.z = 0.06; gira.add(disco);
-    r.add(gira);
-    var caliper = caja(0.1, 0.16, 0.09, M.rojo, 0.13, 0.08, 0.06); caliper.rotation.z = -0.6; r.add(caliper);
-    r.userData.gira = gira;
-    return r;
+  var esperandoLoader = null;
+  function conLoader(cb) {
+    if (T.GLTFLoader) return cb();
+    if (esperandoLoader) return esperandoLoader.push(cb);
+    esperandoLoader = [cb];
+    var s = document.createElement('script'); s.src = 'lib/gltf-loader.min.js?v=3d3';
+    s.onload = function () { var l = esperandoLoader; esperandoLoader = null; l.forEach(function (f) { f(); }); };
+    document.head.appendChild(s);
+  }
+  // Atributo comprimido (meshopt/cuantizado) → Float32 transformado
+  function aFloat(attr, mat, esNormal) {
+    var n = attr.count, tam = attr.itemSize, out = new Float32Array(n * tam), v = new T.Vector3();
+    for (var i = 0; i < n; i++) {
+      if (tam === 3 && mat) { v.fromBufferAttribute(attr, i); if (esNormal) v.applyMatrix3(mat).normalize(); else v.applyMatrix4(mat); out[i * 3] = v.x; out[i * 3 + 1] = v.y; out[i * 3 + 2] = v.z; }
+      else { out[i * tam] = attr.getX(i); if (tam > 1) out[i * tam + 1] = attr.getY(i); if (tam > 2) out[i * tam + 2] = attr.getZ(i); }
+    }
+    return new T.BufferAttribute(out, tam);
+  }
+  function escaner(L, W) {
+    var cv = document.createElement('canvas'); cv.width = 256; cv.height = 128;
+    var x = cv.getContext('2d'); x.shadowColor = '#fff'; x.shadowBlur = 18; x.strokeStyle = '#fff'; x.lineWidth = 6;
+    x.fillStyle = 'rgba(255,255,255,.08)'; x.fillRect(16, 16, 224, 96); x.strokeRect(16, 16, 224, 96);
+    var m = new T.Mesh(new T.PlaneGeometry(L * 1.14, W * 1.3), new T.MeshBasicMaterial({ map: new T.CanvasTexture(cv), color: 0xff5a4f, transparent: true, depthWrite: false, blending: T.AdditiveBlending, side: T.DoubleSide }));
+    m.rotation.x = -Math.PI / 2; m.rotation.z = Math.PI / 2; m.visible = false;
+    return m;
   }
   function crearAuto(tipo) {
-    var D = TIPOS[tipo], auto = new T.Group(), carro = new T.Group(), pint = pintura(D.color), w = D.ancho;
-    carro.add(new T.Mesh(extruir(perfil(D.bajo), w - 0.12, 0.06, 24), pint));
-    carro.add(new T.Mesh(extruir(poligono(D.vidrio), w - 0.24, 0.03, 8), M.vidrio));
-    if (D.carga) carro.add(new T.Mesh(extruir(poligono(D.carga), w - 0.12, 0.05, 8), pint));
-    var t = D.techo; carro.add(caja(t[0] - t[1], 0.05, w - 0.2, pint, (t[0] + t[1]) / 2, t[2], 0));
-    if (D.pilar !== null) carro.add(caja(0.09, 0.44, w - 0.2, pint, D.pilar, 1.08, 0));
-    if (D.puerta) {
-      carro.add(caja(0.015, 0.62, w + 0.005, M.oscuro, D.puerta, 0.98, 0));
-      carro.add(caja(1.6, 0.03, 0.04, M.oscuro, -1.1, 1.75, 0.55)); carro.add(caja(1.6, 0.03, 0.04, M.oscuro, -1.1, 1.75, -0.55));
-    }
-    var xf = D.bajo[3][0], xr = D.bajo[0][0];
-    [-1, 1].forEach(function (s) {
-      carro.add(caja(0.06, 0.12, 0.36, M.faro, xf + 0.02, D.faroY, s * (w / 2 - 0.3)));
-      carro.add(caja(0.06, 0.1, 0.32, M.cola, xr - 0.04, D.faroY + 0.08, s * (w / 2 - 0.28)));
+    var D = MODELOS[tipo], auto = new T.Group();
+    auto.userData = { tipo: 'auto', glb: true, listo: false, escala: 0.92, rotY: 0 };
+    conLoader(function () {
+      var l = new T.GLTFLoader(); l.setMeshoptDecoder(T.MeshoptDecoder);
+      l.load(D.url, function (gltf) { armarAuto(auto, gltf.scene, D); }, undefined, function () { auto.userData.error = true; });
     });
-    carro.add(caja(0.05, 0.12, w * 0.45, M.oscuro, xf + 0.01, D.faroY - 0.14, 0));
-    auto.add(carro);
-    var ruedas = [], resortes = [], gRes = helice(0.11, 1, 5, 0.022, 10);
-    D.ruedas.forEach(function (x) {
-      [-1, 1].forEach(function (s) {
-        var r = crearRueda(); r.position.set(x, R_RUEDA, s * (w / 2 - 0.05)); if (s < 0) r.rotation.y = Math.PI;
-        r.userData.z0 = r.position.z; r.userData.lado = s; auto.add(r); ruedas.push(r);
-        var re = new T.Mesh(gRes, M.resorte); re.position.set(x, R_RUEDA, s * (w / 2 - 0.32)); re.userData.lado = s; auto.add(re); resortes.push(re);
-      });
-    });
-    auto.userData = { tipo: 'auto', carro: carro, ruedas: ruedas, resortes: resortes, escala: 0.92 };
     return auto;
   }
-  function animarAuto(g, lt, dt, mov) {
-    var u = g.userData, e = quieto ? 0 : suave(2.6, 3.6, lt) * (1 - suave(6.6, 7.6, lt));
-    u.carro.position.y = e * 0.62;
-    u.ruedas.forEach(function (r) {
-      r.position.z = r.userData.z0 + r.userData.lado * e * 0.5;
-      r.userData.gira.rotation.z -= dt * 3.2 * mov * (1 - e * 0.7);
+  function armarAuto(auto, raiz, D) {
+    raiz.updateMatrixWorld(true);
+    var piezas = [], caja3 = new T.Box3(), nm = new T.Matrix3();
+    raiz.traverse(function (o) {
+      if (!o.isMesh) return;
+      var g = new T.BufferGeometry();
+      g.setAttribute('position', aFloat(o.geometry.attributes.position, o.matrixWorld, false));
+      if (o.geometry.attributes.normal) g.setAttribute('normal', aFloat(o.geometry.attributes.normal, nm.getNormalMatrix(o.matrixWorld), true));
+      if (o.geometry.attributes.uv) g.setAttribute('uv', aFloat(o.geometry.attributes.uv));
+      if (o.geometry.index) g.setIndex(new T.BufferAttribute(new Uint32Array(o.geometry.index.array), 1));
+      g.computeBoundingBox(); caja3.union(g.boundingBox);
+      piezas.push({ g: g, mat: o.material });
     });
-    u.resortes.forEach(function (re) { re.scale.y = 0.42 + e * 0.62; re.position.z = re.userData.lado * (0.53 + e * 0.12); });
+    var tam = caja3.getSize(new T.Vector3()), s = LARGO_AUTO / tam.z, cx = (caja3.min.x + caja3.max.x) / 2, cz = (caja3.min.z + caja3.max.z) / 2, y0 = caja3.min.y;
+    var H = tam.y * s, W = tam.x * s;
+    var base = new T.Group(); base.rotation.y = Math.PI / 2; // el modelo mira a +z; la escena usa +x
+    var carro = new T.Group(); base.add(carro);
+    var plano = new T.Plane(new T.Vector3(0, -1, 0), 1e4);
+    var pint = pinturaSuave(D.color), ruedasQ = {};
+    piezas.forEach(function (p) {
+      var pos = p.g.attributes.position.array;
+      for (var i = 0; i < pos.length; i += 3) { pos[i] = (pos[i] - cx) * s; pos[i + 1] = (pos[i + 1] - y0) * s; pos[i + 2] = (pos[i + 2] - cz) * s; }
+      p.g.boundingBox = null; p.g.boundingSphere = null;
+      var nom = p.mat.name || '', mat = p.mat, faro = 0;
+      if (D.pintura.test(nom)) mat = pint;
+      else if (D.vidrio.test(nom)) mat = M.vidrio.clone();
+      else {
+        if (/cromado|chrome|silver|rim|roda/i.test(nom)) { mat.metalness = 0.9; mat.roughness = 0.3; }
+        if (D.faro.test(nom)) { faro = 1; mat.emissive = new T.Color(0xfff3dd); }
+        else if (D.cola.test(nom)) { faro = 2; mat.emissive = new T.Color(0xff2a1f); }
+      }
+      mat.clippingPlanes = [plano];
+      if (!D.ruedas.test(nom) || !p.g.index) { var m = new T.Mesh(p.g, mat); m.userData.faro = faro; carro.add(m); return; }
+      // Ruedas: los triángulos bajos se separan en 4 (una por rueda); el resto queda en la carrocería
+      var idx = p.g.index.array, grupos = { resto: [] };
+      for (var t = 0; t < idx.length; t += 3) {
+        var a = idx[t] * 3, b = idx[t + 1] * 3, c = idx[t + 2] * 3;
+        var x = pos[a] + pos[b] + pos[c], y = (pos[a + 1] + pos[b + 1] + pos[c + 1]) / 3, z = pos[a + 2] + pos[b + 2] + pos[c + 2];
+        var k = y < H * 0.42 ? (x > 0 ? 'd' : 'i') + (z > 0 ? 'a' : 't') : 'resto';
+        (grupos[k] = grupos[k] || []).push(idx[t], idx[t + 1], idx[t + 2]);
+      }
+      Object.keys(grupos).forEach(function (k) {
+        if (!grupos[k].length) return;
+        var g2 = new T.BufferGeometry();
+        Object.keys(p.g.attributes).forEach(function (n) { g2.setAttribute(n, p.g.attributes[n]); });
+        g2.setIndex(new T.BufferAttribute(new Uint32Array(grupos[k]), 1));
+        var m2 = new T.Mesh(g2, mat);
+        if (k === 'resto') { carro.add(m2); return; }
+        var q = (ruedasQ[k] = ruedasQ[k] || { mallas: [], caja: new T.Box3() }), v = new T.Vector3();
+        q.mallas.push(m2);
+        grupos[k].forEach(function (ix) { q.caja.expandByPoint(v.fromArray(pos, ix * 3)); });
+      });
+    });
+    var ruedas = [], resortes = [], gRes = helice(0.1, 1, 5, 0.02, 10);
+    Object.keys(ruedasQ).forEach(function (k) {
+      var q = ruedasQ[k], c = q.caja.getCenter(new T.Vector3()), piv = new T.Group(), gira = new T.Group();
+      piv.position.copy(c); piv.add(gira);
+      q.mallas.forEach(function (m) { m.position.copy(c).negate(); gira.add(m); });
+      piv.userData = { x0: c.x, lado: c.x > 0 ? 1 : -1, gira: gira };
+      base.add(piv); ruedas.push(piv);
+      var re = new T.Mesh(gRes, M.resorte.clone()); re.material.clippingPlanes = [plano];
+      re.position.set(c.x * 0.55, c.y, c.z); re.userData.lado = piv.userData.lado; re.userData.x0 = c.x * 0.55;
+      base.add(re); resortes.push(re);
+    });
+    var esc = escaner(LARGO_AUTO, W); base.add(esc);
+    auto.add(base);
+    var u = auto.userData;
+    u.carro = carro; u.ruedas = ruedas; u.resortes = resortes; u.plano = plano; u.esc = esc; u.alto = H; u.listo = true;
+    if (actual === auto) { tIntro = quieto ? 3 : 0; tLocal = 0; aplicarIntro(auto, tIntro); pedir(); }
+    precargarSiguiente();
+  }
+  function precargarSiguiente() {
+    if (linea !== 'automotriz') return;
+    var lista = CATALOGO.automotriz;
+    for (var k = 0; k < lista.length; k++) { var c = cache['automotriz' + k]; if (!c) { obtener('automotriz', k); return; } if (!c.userData.listo && !c.userData.error) return; }
+  }
+  var vEsc = new T.Vector3();
+  function introAuto(g, t) {
+    var u = g.userData; if (!u.listo) return;
+    var p = quieto ? 1 : Math.min(1, t / 1.7), corte = -0.05 + (u.alto + 0.1) * (1 - Math.pow(1 - p, 2));
+    u.esc.visible = p < 1 || t < 2.2; u.esc.position.y = corte; u.esc.material.opacity = p < 1 ? 1 : Math.max(0, 1 - (t - 1.7) / 0.5);
+    if (p >= 1) { u.plano.constant = 1e4; return; }
+    g.updateWorldMatrix(true, true);
+    u.plano.constant = g.localToWorld(vEsc.set(0, corte, 0)).y;
+  }
+  function animarAuto(g, lt, dt, mov) {
+    var u = g.userData; if (!u.listo) return;
+    var e = quieto ? 0 : suave(2.6, 3.6, lt) * (1 - suave(6.6, 7.6, lt));
+    u.carro.position.y = e * 0.55;
+    u.ruedas.forEach(function (r) {
+      r.position.x = r.userData.x0 + r.userData.lado * e * 0.45;
+    });
+    u.resortes.forEach(function (re) { re.scale.y = 0.35 + e * 0.6; re.position.x = re.userData.x0 + re.userData.lado * e * 0.12; });
     brilloFaro = 0.3 + e * 2.2; brilloCola = 0.4 + e * 1.6;
   }
 
@@ -354,6 +412,7 @@
     grupo.userData.lineas = lineas;
   }
   function aplicarIntro(g, t) {
+    if (g.userData.glb) { introAuto(g, t); return; }
     var dib = Math.min(1, t / 1.4), solido = Math.min(1, Math.max(0, (t - 0.8) / 1.0)), fuera = Math.min(1, Math.max(0, (t - 1.7) / 0.7));
     g.userData.lineas.forEach(function (ln) {
       ln.geometry.setDrawRange(0, Math.floor(ln.userData.total * dib / 2) * 2);
@@ -487,6 +546,7 @@
   window.ACS_ESCENA = {
     setLinea: setLinea,
     ir: function (k) { mostrar(k); },
+    estado: function () { return { listo: !!actual && actual.userData.listo !== false, t: tLocal }; },
     setTema: function (t) { renderer.toneMappingExposure = t === 'claro' ? 1.15 : 1.05; M.pedestal.color.setHex(t === 'claro' ? 0x2a2c31 : 0x1b1c20); pedir(); }
   };
   medir();

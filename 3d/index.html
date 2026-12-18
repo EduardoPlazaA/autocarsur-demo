@@ -20,7 +20,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=3d2">
+<link rel="stylesheet" href="styles.css?v=3d3">
 </head>
 <body data-linea="automotriz">
 <div class="demo-aviso" role="note">DEMO 3D · productos, precios y stock de ejemplo</div>
@@ -347,6 +347,7 @@
     </div>
   </div>
   <p class="pie__legal">© 2026 AutoCarSur. Precios con IVA, sujetos a stock. Esta web no recibe pagos.</p>
+  <p class="pie__creditos">Modelos 3D de autos: <a href="https://sketchfab.com/3d-models/2023-toyota-corolla-hybrid-cd2f6b34664442ad906a40bd00136881" target="_blank" rel="noopener">sedán</a> por tonielpro520, <a href="https://sketchfab.com/3d-models/peugeot-e-partner-swb-2024-02551ea9c21a4e1986435c1252fe977e" target="_blank" rel="noopener">furgón</a> y <a href="https://sketchfab.com/3d-models/kia-rio-7b707244caad4520a0c5f91e6cf11b4e" target="_blank" rel="noopener">hatchback</a> por Nieve5677, en Sketchfab, bajo licencia <a href="https://creativecommons.org/licenses/by/4.0/deed.es" target="_blank" rel="noopener">CC BY 4.0</a>. Modificados: sin logos ni nombres, simplificados y con otro color.</p>
 </footer>
 
 <a class="wa" id="wa-flotante" href="https://wa.me/56959218954" target="_blank" rel="noopener" aria-label="Escríbenos por WhatsApp">
@@ -403,7 +404,7 @@
     var c = navigator.connection || {};
     if (c.saveData || /(^|-)2g$/.test(c.effectiveType || '')) { document.documentElement.classList.add('sin-3d'); return; }
     function cargar(src, listo) { var s = document.createElement('script'); s.src = src; s.async = true; s.onload = listo; s.onerror = function () { document.documentElement.classList.add('sin-3d'); }; document.body.appendChild(s); }
-    function iniciar() { cargar('lib/three.min.js', function () { cargar('escena3d.js?v=3d2'); }); }
+    function iniciar() { cargar('lib/three.min.js', function () { cargar('escena3d.js?v=3d3'); }); }
     if (document.readyState === 'complete') setTimeout(iniciar, 50); else window.addEventListener('load', function () { setTimeout(iniciar, 50); });
   })();
 </script>
