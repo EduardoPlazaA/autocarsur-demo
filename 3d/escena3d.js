@@ -654,7 +654,7 @@
 
   var mx = 0, my = 0, tx = 0, ty = 0, scrollP = 0;
   window.addEventListener('pointermove', function (e) { if (e.pointerType === 'touch') return; tx = (e.clientX / window.innerWidth - 0.5) * 2; ty = (e.clientY / window.innerHeight - 0.5) * 2; pedir(); }, { passive: true });
-  window.addEventListener('scroll', function () { scrollP = Math.min(1, window.scrollY / Math.max(1, alto)); pedir(); }, { passive: true });
+  window.addEventListener('scroll', function () { scrollP = Math.min(1, window.scrollY / Math.max(1, alto)); if (foco && scrollP > 0.55) ponerFoco(null); pedir(); }, { passive: true });
 
   /* ── Interacción automotriz: puntos clicables, enfoque de cámara, controles y arrastre ── */
   var hero = canvas.parentNode;
@@ -677,7 +677,7 @@
     '<div class="foco-panel__acc"><button type="button" class="btn btn--acento" data-foco-ver>Ver en el catálogo</button><button type="button" class="btn btn--vidrio" data-foco-volver>Volver</button></div>';
   var ctrl = document.createElement('div'); ctrl.className = 'auto-ctrl vidrio';
   ctrl.innerHTML = '<button type="button" data-ctrl="pausa"></button><button type="button" data-ctrl="despiece"></button><span class="auto-ctrl__ayuda">Arrastra para girar</span>';
-  hero.appendChild(capa); hero.appendChild(panel); hero.appendChild(ctrl);
+  hero.appendChild(capa); document.body.appendChild(panel); hero.appendChild(ctrl);
   function pintarControles() {
     ctrl.hidden = linea !== 'automotriz'; capa.hidden = linea !== 'automotriz';
     var bp = ctrl.querySelector('[data-ctrl="pausa"]'), bd = ctrl.querySelector('[data-ctrl="despiece"]');
