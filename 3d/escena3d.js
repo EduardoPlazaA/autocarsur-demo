@@ -71,7 +71,7 @@
     faro: new T.MeshStandardMaterial({ color: 0xffffff, emissive: 0xfff3dd, emissiveIntensity: 0.3, metalness: 0.2, roughness: 0.2 }),
     cola: new T.MeshStandardMaterial({ color: 0x5a0d0b, emissive: 0xff2a1f, emissiveIntensity: 0.4, roughness: 0.3 }),
     resorte: new T.MeshStandardMaterial({ color: 0xe2463f, metalness: 0.6, roughness: 0.35 }),
-    pedestal: new T.MeshStandardMaterial({ color: 0x1b1c20, metalness: 0.85, roughness: 0.35 })
+    pedestal: new T.MeshStandardMaterial({ color: 0x1b1c20, metalness: 0.85, roughness: 0.35,  })
   };
   var brilloFaro = 0.3, brilloCola = 0.4;
 
@@ -95,25 +95,64 @@
   function estrella(cx, r1, r2, n) { var p = new T.Path(); for (var i = 0; i < n * 2; i++) { var a = (i / (n * 2)) * Math.PI * 2, r = i % 2 ? r2 : r1; if (i) p.lineTo(cx + Math.cos(a) * r, Math.sin(a) * r); else p.moveTo(cx + Math.cos(a) * r, Math.sin(a) * r); } p.closePath(); return p; }
   function suave(a, b, t) { var x = Math.min(1, Math.max(0, (t - a) / (b - a))); return x * x * (3 - 2 * x); }
 
-  /* ═════════ AUTOS REALES SIN MARCA ═════════
-     Modelos glTF con licencia CC BY (créditos en el pie de página), con logos y letras de marca borrados.
-     Cada auto (~1,7 MB) se baja recién cuando se va a mostrar; el siguiente se precarga después. */
+  /* ═════════ AUTOS REALES SIN MARCA + TREN MECÁNICO ═════════
+     Carrocería: modelos glTF con licencia CC BY (créditos en el pie), con logos y letras de marca borrados.
+     Debajo va un tren mecánico generado en código (0 KB): chasis, motor con poleas, frenos, suspensión,
+     semiejes y escape. Despiece por etapas: 1) la carrocería sube y se vuelve translúcida (rayos X),
+     2) las ruedas salen girando y dejan ver disco + caliper, 3) el motor sube y se resaltan escape y suspensión.
+     Cada auto (~1,1–1,6 MB comprimido) se baja recién cuando se va a mostrar; el siguiente se precarga después. */
   var LARGO_AUTO = 4.3;
   var MODELOS = {
-    sedan: { url: 'assets/autos/sedan.glb', pintura: /^Carro_Pintura$/, color: 0xb3121b, ruedas: /Pneu|Roda|Freio/, vidrio: /^Carro_Vidros$/, faro: /Refletor_Farol/, cola: /Vidros_Vermelhos|Lanterna/ },
-    furgon: { url: 'assets/autos/furgon.glb', pintura: /handleSG/, color: 0xe9ecef, ruedas: /tire|rim1|brakedisc5/, vidrio: /windshield/, faro: /sidelamp|headlight/, cola: /backlight/ },
-    hatch: { url: 'assets/autos/hatch.glb', pintura: /^body$/, color: 0x1d4f9c, ruedas: /^rims$|brakes|tire/, vidrio: /^glass$|d_glass/, faro: /^lights$/, cola: /r_lights|r_glass/ }
+    sedan: { url: 'assets/autos/sedan.glb', pintura: /^Carro_Pintura$/, color: 0xb3121b, ruedas: /Pneu|Roda/, frenos: /Freio/, vidrio: /^Carro_Vidros$/, faro: /Refletor_Farol/, cola: /Vidros_Vermelhos|Lanterna/ },
+    furgon: { url: 'assets/autos/furgon.glb', pintura: /handleSG/, color: 0xe9ecef, ruedas: /tire|rim1/, frenos: /brakedisc5/, vidrio: /windshield/, faro: /sidelamp|headlight/, cola: /backlight/ },
+    hatch: { url: 'assets/autos/hatch.glb', pintura: /^body$/, color: 0x1d4f9c, ruedas: /^rims$|tire/, frenos: /brakes/, vidrio: /^glass$|d_glass/, faro: /^lights$/, cola: /r_lights|r_glass/ }
   };
-  var esperandoLoader = null;
+  // Materiales del tren mecánico (cada parte resaltable tiene el suyo, para iluminarla sola)
+  var MT = {
+    chasis: new T.MeshStandardMaterial({ color: 0x2a2d33, metalness: 0.75, roughness: 0.45 }),
+    motor: new T.MeshStandardMaterial({ color: 0x8d939c, metalness: 0.9, roughness: 0.32 }),
+    tapa: new T.MeshPhysicalMaterial({ color: 0xc4231c, metalness: 0.4, roughness: 0.3, clearcoat: 1, clearcoatRoughness: 0.1 }),
+    negro: new T.MeshStandardMaterial({ color: 0x18191c, metalness: 0.3, roughness: 0.6 }),
+    radiador: new T.MeshStandardMaterial({ color: 0x6f757e, metalness: 0.8, roughness: 0.4 }),
+    polea: new T.MeshStandardMaterial({ color: 0xd2d6dc, metalness: 1, roughness: 0.2 }),
+    correa: new T.MeshStandardMaterial({ color: 0x111214, metalness: 0, roughness: 0.8 }),
+    disco: new T.MeshStandardMaterial({ color: 0xb9bdc5, metalness: 1, roughness: 0.28 }),
+    caliper: new T.MeshPhysicalMaterial({ color: 0xd3302a, metalness: 0.25, roughness: 0.3, clearcoat: 1, clearcoatRoughness: 0.08 }),
+    resorte: new T.MeshStandardMaterial({ color: 0xe2463f, metalness: 0.6, roughness: 0.35 }),
+    amort: new T.MeshStandardMaterial({ color: 0xe4e7ec, metalness: 1, roughness: 0.15 }),
+    bandeja: new T.MeshStandardMaterial({ color: 0x3a3e46, metalness: 0.7, roughness: 0.45 }),
+    eje: new T.MeshStandardMaterial({ color: 0x9ba1aa, metalness: 1, roughness: 0.3 }),
+    escape: new T.MeshStandardMaterial({ color: 0x8a8f97, metalness: 1, roughness: 0.35 }),
+    cromo: new T.MeshStandardMaterial({ color: 0xeef0f3, metalness: 1, roughness: 0.1 })
+  };
+  var ZONAS = {
+    motor: [MT.motor, MT.tapa, MT.radiador, MT.polea, MT.negro],
+    frenos: [MT.disco, MT.caliper],
+    suspension: [MT.resorte, MT.amort, MT.bandeja, MT.eje],
+    escape: [MT.escape, MT.cromo]
+  };
+  var acentoHex = 0xe2463f;
+
+  var esperandoLoader = null, hdri = null, pidiendoHdri = false;
   function conLoader(cb) {
     if (T.GLTFLoader) return cb();
     if (esperandoLoader) return esperandoLoader.push(cb);
     esperandoLoader = [cb];
-    var s = document.createElement('script'); s.src = 'lib/gltf-loader.min.js?v=3d3';
+    var s = document.createElement('script'); s.src = 'lib/gltf-loader.min.js?v=3d4';
     s.onload = function () { var l = esperandoLoader; esperandoLoader = null; l.forEach(function (f) { f(); }); };
     document.head.appendChild(s);
   }
-  // Atributo comprimido (meshopt/cuantizado) → Float32 transformado
+  // Luz de estudio real (HDRI CC0 de Poly Haven, 512 px, ~110 KB) para los reflejos de pintura, discos y cromados
+  function pedirHdri() {
+    if (hdri || pidiendoHdri) return; pidiendoHdri = true;
+    conLoader(function () {
+      new T.EXRLoader().load('assets/hdri/estudio.exr', function (tex) {
+        tex.mapping = T.EquirectangularReflectionMapping;
+        var pm = new T.PMREMGenerator(renderer); hdri = pm.fromEquirectangular(tex).texture; pm.dispose(); tex.dispose();
+        if (linea === 'automotriz') { escena.environment = hdri; pedir(); }
+      });
+    });
+  }
   function aFloat(attr, mat, esNormal) {
     var n = attr.count, tam = attr.itemSize, out = new Float32Array(n * tam), v = new T.Vector3();
     for (var i = 0; i < n; i++) {
@@ -122,28 +161,108 @@
     }
     return new T.BufferAttribute(out, tam);
   }
-  function escaner(L, W) {
-    var cv = document.createElement('canvas'); cv.width = 256; cv.height = 128;
-    var x = cv.getContext('2d'); x.shadowColor = '#fff'; x.shadowBlur = 18; x.strokeStyle = '#fff'; x.lineWidth = 6;
-    x.fillStyle = 'rgba(255,255,255,.08)'; x.fillRect(16, 16, 224, 96); x.strokeRect(16, 16, 224, 96);
-    var m = new T.Mesh(new T.PlaneGeometry(L * 1.14, W * 1.3), new T.MeshBasicMaterial({ map: new T.CanvasTexture(cv), color: 0xff5a4f, transparent: true, depthWrite: false, blending: T.AdditiveBlending, side: T.DoubleSide }));
-    m.rotation.x = -Math.PI / 2; m.rotation.z = Math.PI / 2; m.visible = false;
-    return m;
-  }
   function crearAuto(tipo) {
     var D = MODELOS[tipo], auto = new T.Group();
-    auto.userData = { tipo: 'auto', glb: true, listo: false, escala: 0.92, rotY: 0 };
+    auto.userData = { tipo: 'auto', glb: true, listo: false, escala: 0.86, rotY: 0 };
+    pedirHdri();
     conLoader(function () {
       var l = new T.GLTFLoader(); l.setMeshoptDecoder(T.MeshoptDecoder);
       l.load(D.url, function (gltf) { armarAuto(auto, gltf.scene, D); }, undefined, function () { auto.userData.error = true; });
     });
     return auto;
   }
+
+  /* ── Piezas del tren mecánico (coordenadas del modelo: x = ancho, y = alto, z = largo, adelante = +z) ── */
+  function tubo(pts, r, mat, cerrado) {
+    var curva = new T.CatmullRomCurve3(pts.map(function (p) { return new T.Vector3(p[0], p[1], p[2]); }), !!cerrado);
+    return new T.Mesh(new T.TubeGeometry(curva, movil ? 24 : 48, r, movil ? 6 : 10, !!cerrado), mat);
+  }
+  function cilX(r, largo, mat, seg) { var m = cil(r, r, largo, seg || 28, mat); m.rotation.z = Math.PI / 2; return m; }
+  function cilZ(r, largo, mat, seg) { var m = cil(r, r, largo, seg || 28, mat); m.rotation.x = Math.PI / 2; return m; }
+  function discoVentilado(r) {
+    var g = new T.Group(), cara = new T.Shape(); cara.absarc(0, 0, r, 0, Math.PI * 2, false);
+    agujero(cara, 0, 0, r * 0.34);
+    var n = movil ? 6 : 12; for (var i = 0; i < n; i++) { var a = (i / n) * Math.PI * 2; agujero(cara, Math.cos(a) * r * 0.66, Math.sin(a) * r * 0.66, r * 0.045); }
+    var geo = extruir(cara, 0.014, 0.003, movil ? 24 : 40);
+    var a1 = new T.Mesh(geo, MT.disco), a2 = new T.Mesh(geo, MT.disco); a1.position.z = 0.022; a2.position.z = -0.022; g.add(a1, a2);
+    var aletas = cil(r * 0.97, r * 0.97, 0.03, 36, MT.eje); aletas.rotation.x = Math.PI / 2; aletas.scale.set(1, 1, 1); g.add(aletas);
+    var maza = cil(r * 0.32, r * 0.32, 0.09, 24, MT.eje); maza.rotation.x = Math.PI / 2; maza.position.z = 0.04; g.add(maza);
+    g.rotation.y = Math.PI / 2; // el disco queda mirando hacia el costado (eje x)
+    return g;
+  }
+  function crearTren(dim) {
+    var t = { grupo: new T.Group(), motor: new T.Group(), poleas: [], frenos: [], susp: [], ejes: [], anclas: {} };
+    var xw = dim.xw, rw = dim.rw, zf = dim.zf, zr = dim.zr, W = dim.W;
+    var g = t.grupo, yC = rw * 0.78;
+    // Chasis: largueros, travesaños y subchasis delantero (une todo, nada flota)
+    var xl = xw * 0.5, largo = (zf - zr) + 1.0, zc = (zf + zr) / 2 + 0.05;
+    [-1, 1].forEach(function (s) { g.add(caja(0.09, 0.11, largo, MT.chasis, s * xl, yC, zc)); });
+    [zr, (zf + zr) / 2, zf - 0.05, zf + 0.55].forEach(function (z) { g.add(caja(xl * 2 + 0.09, 0.08, 0.09, MT.chasis, 0, yC, z)); });
+    g.add(caja(xl * 2 + 0.5, 0.06, 0.5, MT.chasis, 0, yC - 0.04, zf));
+    // Motor delantero
+    var M0 = t.motor; M0.position.set(0, rw + 0.06, zf - 0.02); g.add(M0);
+    M0.add(caja(0.5, 0.38, 0.46, MT.motor, 0, 0.19, 0));
+    M0.add(caja(0.42, 0.1, 0.4, MT.motor, 0, -0.04, 0));                       // cárter
+    var tapa = new T.Mesh(new T.CapsuleGeometry(0.06, 0.34, 4, 12), MT.tapa); tapa.rotation.x = Math.PI / 2; tapa.scale.set(3.2, 1, 1); tapa.position.set(0, 0.42, 0); M0.add(tapa);
+    for (var i = 0; i < 4; i++) {                                               // múltiple de admisión
+      M0.add(tubo([[0.2, 0.36, -0.15 + i * 0.1], [0.32, 0.4, -0.15 + i * 0.1], [0.36, 0.5, -0.12 + i * 0.08]], 0.025, MT.polea));
+    }
+    var plenum = cilZ(0.06, 0.38, MT.polea); plenum.position.set(0.36, 0.52, 0); M0.add(plenum);
+    var filtro = cil(0.16, 0.16, 0.12, 32, MT.negro); filtro.position.set(-0.16, 0.56, -0.08); M0.add(filtro);
+    M0.add(tubo([[-0.16, 0.56, 0.05], [-0.05, 0.6, 0.15], [0.3, 0.55, 0.2]], 0.035, MT.negro));
+    var rad = caja(W * 0.56, 0.38, 0.05, MT.radiador, 0, 0.2, 0.46); M0.add(rad);
+    for (var k = 0; k < 9; k++) M0.add(caja(W * 0.54, 0.008, 0.055, MT.polea, 0, 0.04 + k * 0.04, 0.46));
+    var ventilador = cilZ(0.15, 0.03, MT.negro, 6); ventilador.position.set(0, 0.2, 0.4); M0.add(ventilador); t.poleas.push(ventilador);
+    // Poleas y correa en el costado del motor (giran)
+    var lado = -0.27, P = [[0, 0.05, 0.1, 0.09], [0, 0.32, 0.16, 0.06], [0, 0.2, -0.1, 0.07], [0, 0.4, -0.05, 0.05]];
+    P.forEach(function (p) { var pl = cilX(p[3], 0.04, MT.polea, 24); pl.position.set(lado, p[1], p[2]); M0.add(pl); t.poleas.push(pl); });
+    M0.add(tubo([[lado, -0.05, 0.12], [lado, 0.1, 0.2], [lado, 0.36, 0.22], [lado, 0.46, -0.04], [lado, 0.27, -0.17], [lado, 0.05, -0.02]], 0.012, MT.correa, true));
+    t.anclas.motor = { o: M0, v: new T.Vector3(0, 0.62, 0) }; M0.userData.y0 = M0.position.y;
+    // Por rueda: disco ventilado + caliper rojo, amortiguador con resorte, bandeja y semieje (delanteros)
+    dim.ruedas.forEach(function (c) {
+      var s = c.x > 0 ? 1 : -1, delantera = c.z > 0, xd = c.x - s * 0.16;
+      var fr = new T.Group(); fr.position.set(xd, c.y, c.z);
+      fr.add(discoVentilado(rw * 0.72));
+      var cal = caja(0.09, 0.2, 0.13, MT.caliper, s * 0.01, rw * 0.5, delantera ? -rw * 0.32 : rw * 0.32); cal.rotation.x = delantera ? 0.6 : -0.6; fr.add(cal);
+      g.add(fr); t.frenos.push(fr);
+      var su = new T.Group(); su.position.set(c.x - s * 0.33, c.y, c.z); g.add(su);
+      var amort = cil(0.03, 0.03, 0.55, 16, MT.amort); amort.position.y = 0.3; su.add(amort);
+      var cuerpo = cil(0.045, 0.045, 0.26, 16, MT.negro); cuerpo.position.y = 0.13; su.add(cuerpo);
+      var res = new T.Mesh(helice(0.085, 0.42, 6, 0.016, 10), MT.resorte); res.position.y = 0.1; su.add(res);
+      var tope = cil(0.1, 0.1, 0.025, 24, MT.amort); tope.position.y = 0.53; su.add(tope);
+      var band = new T.Mesh(extruir(poligono([[0, 0.02], [0, -0.02], [xl - Math.abs(xd) + 0.18, -0.2], [xl - Math.abs(xd) + 0.18, 0.2]]), 0.03, 0.006, 4), MT.bandeja);
+      band.rotation.x = Math.PI / 2; band.scale.x = -s; band.position.set(xd - s * 0.04, c.y - 0.07, c.z); g.add(band);
+      if (delantera) { var eje = cilX(0.026, Math.abs(xd) - 0.2, MT.eje, 12); eje.position.set((xd + s * 0.2) / 2, c.y, c.z); g.add(eje); }
+      su.userData = { lado: s }; t.susp.push(su);
+      if (delantera && s < 0) t.anclas.frenos = { o: g, v: new T.Vector3(xd, c.y + rw * 0.75, c.z) };
+      if (!delantera && s > 0) { t.anclas.suspension = { o: su, v: new T.Vector3(0, 0.58, 0) }; t.anclas.ruedas = { o: null, v: new T.Vector3(c.x, c.y + rw, c.z) }; }
+    });
+    if (dim.traccionTrasera) { /* (no aplica a estos tres modelos) */ }
+    // Línea de escape: bajada → catalizador → tubo intermedio → silenciador trasero cromado
+    var yE = rw * 0.42, xe = 0.16;
+    g.add(tubo([[-0.18, rw + 0.2, zf - 0.06], [-0.05, rw - 0.02, zf - 0.22], [xe, yE, zf - 0.45], [xe, yE, zf - 0.6]], 0.03, MT.escape));
+    var cat = new T.Mesh(new T.CapsuleGeometry(0.075, 0.3, 4, 16), MT.escape); cat.rotation.x = Math.PI / 2; cat.position.set(xe, yE, zf - 0.82); g.add(cat);
+    g.add(tubo([[xe, yE, zf - 1.05], [xe, yE, zr + 0.6], [xe + 0.05, yE + 0.04, zr + 0.1], [0.1, yE + 0.06, zr - 0.25]], 0.028, MT.escape));
+    var sil = cilX(0.13, 0.62, MT.cromo, 32); sil.scale.set(1, 1, 0.8); sil.position.set(0, yE + 0.08, zr - 0.42); g.add(sil);
+    var cola = cilZ(0.035, 0.32, MT.cromo, 16); cola.position.set(0.24, yE + 0.04, zr - 0.62); g.add(cola);
+    t.anclas.escape = { o: g, v: new T.Vector3(0, yE + 0.25, zr - 0.42) };
+    // Sombras de contacto bajo cada rueda y bajo el auto
+    var tx = texturaRadial([[0, 'rgba(0,0,0,.85)'], [0.5, 'rgba(0,0,0,.35)'], [1, 'rgba(0,0,0,0)']]);
+    var som = new T.Mesh(new T.PlaneGeometry(W * 1.15, LARGO_AUTO * 1.05), new T.MeshBasicMaterial({ map: tx, transparent: true, opacity: 0.55, depthWrite: false }));
+    som.rotation.x = -Math.PI / 2; som.position.y = 0.004; g.add(som);
+    t.sombras = dim.ruedas.map(function (c) {
+      var m = new T.Mesh(new T.PlaneGeometry(0.42, 0.75), new T.MeshBasicMaterial({ map: tx, transparent: true, opacity: 0.9, depthWrite: false }));
+      m.rotation.x = -Math.PI / 2; m.position.set(c.x, 0.006, c.z); m.userData.x0 = c.x; g.add(m); return m;
+    });
+    return t;
+  }
+
   function armarAuto(auto, raiz, D) {
     raiz.updateMatrixWorld(true);
     var piezas = [], caja3 = new T.Box3(), nm = new T.Matrix3();
     raiz.traverse(function (o) {
       if (!o.isMesh) return;
+      if (D.frenos.test(o.material.name || '')) return; // los frenos del modelo se reemplazan por los del tren mecánico
       var g = new T.BufferGeometry();
       g.setAttribute('position', aFloat(o.geometry.attributes.position, o.matrixWorld, false));
       if (o.geometry.attributes.normal) g.setAttribute('normal', aFloat(o.geometry.attributes.normal, nm.getNormalMatrix(o.matrixWorld), true));
@@ -156,8 +275,8 @@
     var H = tam.y * s, W = tam.x * s;
     var base = new T.Group(); base.rotation.y = Math.PI / 2; // el modelo mira a +z; la escena usa +x
     var carro = new T.Group(); base.add(carro);
-    var plano = new T.Plane(new T.Vector3(0, -1, 0), 1e4);
-    var pint = pinturaSuave(D.color), ruedasQ = {};
+    var pint = pinturaSuave(D.color), ruedasQ = {}, matsCarro = [];
+    function registrar(m) { if (matsCarro.indexOf(m) < 0) { matsCarro.push(m); m.userData.op0 = m.transparent ? m.opacity : 1; m.userData.tr0 = m.transparent; } }
     piezas.forEach(function (p) {
       var pos = p.g.attributes.position.array;
       for (var i = 0; i < pos.length; i += 3) { pos[i] = (pos[i] - cx) * s; pos[i + 1] = (pos[i + 1] - y0) * s; pos[i + 2] = (pos[i + 2] - cz) * s; }
@@ -170,8 +289,7 @@
         if (D.faro.test(nom)) { faro = 1; mat.emissive = new T.Color(0xfff3dd); }
         else if (D.cola.test(nom)) { faro = 2; mat.emissive = new T.Color(0xff2a1f); }
       }
-      mat.clippingPlanes = [plano];
-      if (!D.ruedas.test(nom) || !p.g.index) { var m = new T.Mesh(p.g, mat); m.userData.faro = faro; carro.add(m); return; }
+      if (!D.ruedas.test(nom) || !p.g.index) { registrar(mat); var m = new T.Mesh(p.g, mat); m.userData.faro = faro; carro.add(m); return; }
       // Ruedas: los triángulos bajos se separan en 4 (una por rueda); el resto queda en la carrocería
       var idx = p.g.index.array, grupos = { resto: [] };
       for (var t = 0; t < idx.length; t += 3) {
@@ -180,33 +298,35 @@
         var k = y < H * 0.42 ? (x > 0 ? 'd' : 'i') + (z > 0 ? 'a' : 't') : 'resto';
         (grupos[k] = grupos[k] || []).push(idx[t], idx[t + 1], idx[t + 2]);
       }
+      var matR = mat.clone(); // la rueda no se vuelve translúcida con la carrocería
       Object.keys(grupos).forEach(function (k) {
         if (!grupos[k].length) return;
         var g2 = new T.BufferGeometry();
         Object.keys(p.g.attributes).forEach(function (n) { g2.setAttribute(n, p.g.attributes[n]); });
         g2.setIndex(new T.BufferAttribute(new Uint32Array(grupos[k]), 1));
-        var m2 = new T.Mesh(g2, mat);
-        if (k === 'resto') { carro.add(m2); return; }
+        if (k === 'resto') { registrar(mat); carro.add(new T.Mesh(g2, mat)); return; }
         var q = (ruedasQ[k] = ruedasQ[k] || { mallas: [], caja: new T.Box3() }), v = new T.Vector3();
-        q.mallas.push(m2);
+        q.mallas.push(new T.Mesh(g2, matR));
         grupos[k].forEach(function (ix) { q.caja.expandByPoint(v.fromArray(pos, ix * 3)); });
       });
     });
-    var ruedas = [], resortes = [], gRes = helice(0.1, 1, 5, 0.02, 10);
+    var ruedas = [], centros = [];
     Object.keys(ruedasQ).forEach(function (k) {
       var q = ruedasQ[k], c = q.caja.getCenter(new T.Vector3()), piv = new T.Group(), gira = new T.Group();
       piv.position.copy(c); piv.add(gira);
       q.mallas.forEach(function (m) { m.position.copy(c).negate(); gira.add(m); });
       piv.userData = { x0: c.x, lado: c.x > 0 ? 1 : -1, gira: gira };
-      base.add(piv); ruedas.push(piv);
-      var re = new T.Mesh(gRes, M.resorte.clone()); re.material.clippingPlanes = [plano];
-      re.position.set(c.x * 0.55, c.y, c.z); re.userData.lado = piv.userData.lado; re.userData.x0 = c.x * 0.55;
-      base.add(re); resortes.push(re);
+      base.add(piv); ruedas.push(piv); centros.push(c);
     });
-    var esc = escaner(LARGO_AUTO, W); base.add(esc);
+    var del = centros.filter(function (c) { return c.z > 0; }), tra = centros.filter(function (c) { return c.z <= 0; });
+    var prom = function (l, k) { return l.reduce(function (a, c) { return a + c[k]; }, 0) / Math.max(1, l.length); };
+    var rw = prom(centros, 'y');
+    var tren = crearTren({ xw: prom(centros.map(function (c) { return { x: Math.abs(c.x) }; }), 'x'), rw: rw, zf: prom(del, 'z'), zr: prom(tra, 'z'), W: W, ruedas: centros });
+    base.add(tren.grupo);
     auto.add(base);
     var u = auto.userData;
-    u.carro = carro; u.ruedas = ruedas; u.resortes = resortes; u.plano = plano; u.esc = esc; u.alto = H; u.listo = true;
+    ruedas.forEach(function (r) { if (r.userData.x0 > 0 && r.position.z <= 0) tren.anclas.ruedas = { o: r, v: new T.Vector3(0, rw * 1.05, 0) }; });
+    u.carro = carro; u.ruedas = ruedas; u.tren = tren; u.mats = matsCarro; u.alto = H; u.base = base; u.listo = true;
     if (actual === auto) { tIntro = quieto ? 3 : 0; tLocal = 0; aplicarIntro(auto, tIntro); pedir(); }
     precargarSiguiente();
   }
@@ -215,24 +335,58 @@
     var lista = CATALOGO.automotriz;
     for (var k = 0; k < lista.length; k++) { var c = cache['automotriz' + k]; if (!c) { obtener('automotriz', k); return; } if (!c.userData.listo && !c.userData.error) return; }
   }
-  var vEsc = new T.Vector3();
+  // Opacidad de la carrocería (1 = sólida, baja = rayos X)
+  function opacidadCarro(u, op) {
+    u.mats.forEach(function (m) {
+      var o = Math.min(m.userData.op0, op), tr = m.userData.tr0 || o < 0.999;
+      if (m.transparent !== tr) { m.transparent = tr; m.needsUpdate = true; }
+      m.opacity = o; if (!m.userData.tr0) m.depthWrite = o > 0.99;
+    });
+  }
   function introAuto(g, t) {
     var u = g.userData; if (!u.listo) return;
-    var p = quieto ? 1 : Math.min(1, t / 1.7), corte = -0.05 + (u.alto + 0.1) * (1 - Math.pow(1 - p, 2));
-    u.esc.visible = p < 1 || t < 2.2; u.esc.position.y = corte; u.esc.material.opacity = p < 1 ? 1 : Math.max(0, 1 - (t - 1.7) / 0.5);
-    if (p >= 1) { u.plano.constant = 1e4; return; }
-    g.updateWorldMatrix(true, true);
-    u.plano.constant = g.localToWorld(vEsc.set(0, corte, 0)).y;
+    var p = quieto ? 1 : suave(0, 1.4, t);
+    opacidadCarro(u, 0.12 + 0.88 * p);
+  }
+
+  /* ── Coreografía: 3 etapas (sA carrocería, sB ruedas/frenos, sC motor/escape/suspensión) ── */
+  var etapas = { a: 0, b: 0, c: 0 }, modoAuto = true, despiece = false, pausado = false, foco = null;
+  function etapasObjetivo(lt) {
+    if (!modoAuto) return { a: despiece ? 1 : 0, b: despiece ? 1 : 0, c: despiece ? 1 : 0 };
+    return {
+      a: suave(2.0, 3.2, lt) * (1 - suave(10.6, 11.8, lt)),
+      b: suave(3.4, 4.6, lt) * (1 - suave(10.0, 11.0, lt)),
+      c: suave(4.8, 6.0, lt) * (1 - suave(9.4, 10.4, lt))
+    };
   }
   function animarAuto(g, lt, dt, mov) {
     var u = g.userData; if (!u.listo) return;
-    var e = quieto ? 0 : suave(2.6, 3.6, lt) * (1 - suave(6.6, 7.6, lt));
-    u.carro.position.y = e * 0.55;
-    u.ruedas.forEach(function (r) {
-      r.position.x = r.userData.x0 + r.userData.lado * e * 0.45;
+    var obj = quieto ? { a: despiece ? 1 : 0, b: despiece ? 1 : 0, c: despiece ? 1 : 0 } : etapasObjetivo(lt);
+    var k = modoAuto ? 1 : Math.min(1, dt * 3.5);
+    etapas.a += (obj.a - etapas.a) * k; etapas.b += (obj.b - etapas.b) * k; etapas.c += (obj.c - etapas.c) * k;
+    var a = etapas.a, b = etapas.b, c = etapas.c, tr = u.tren;
+    // 1) carrocería sube y pasa a rayos X
+    u.carro.position.y = a * 0.75;
+    if (tIntro >= 1.4 || quieto) opacidadCarro(u, 1 - a * 0.84);
+    // 2) ruedas salen girando suave y dejan ver disco + caliper; sus sombras las siguen
+    u.ruedas.forEach(function (r, i) {
+      r.position.x = r.userData.x0 + r.userData.lado * b * 0.5;
+      r.userData.gira.rotation.x += dt * 1.2 * b * mov;
+      if (tr.sombras[i]) tr.sombras[i].position.x = r.position.x;
     });
-    u.resortes.forEach(function (re) { re.scale.y = 0.35 + e * 0.6; re.position.x = re.userData.x0 + re.userData.lado * e * 0.12; });
-    brilloFaro = 0.3 + e * 2.2; brilloCola = 0.4 + e * 1.6;
+    // 3) motor sube; escape y suspensión se resaltan
+    tr.motor.position.y = tr.motor.userData.y0 + c * 0.42;
+    tr.susp.forEach(function (s) { s.scale.y = 1 + c * 0.18; });
+    tr.poleas.forEach(function (p, i) { if (i === 0) p.rotation.z += dt * 9 * mov; else p.rotation.x += dt * (7 + i) * mov; });
+    var pulso = 0.5 + 0.5 * Math.sin(reloj * 3);
+    resaltar('motor', foco === 'motor' ? 0.9 : c * 0.25 + a * 0.12);
+    resaltar('frenos', foco === 'frenos' || foco === 'ruedas' ? 0.9 : b * 0.3 * pulso);
+    resaltar('suspension', foco === 'suspension' ? 0.9 : c * 0.35 * pulso);
+    resaltar('escape', foco === 'escape' ? 0.9 : c * 0.35 * pulso);
+    brilloFaro = 0.3 + a * 1.6; brilloCola = 0.4 + a * 1.2;
+  }
+  function resaltar(zona, f) {
+    ZONAS[zona].forEach(function (m) { m.emissive.setHex(acentoHex); m.emissiveIntensity = f; });
   }
 
   /* ═════════ HERRAMIENTAS ═════════ */
@@ -365,7 +519,7 @@
       { crear: crearPerno, anim: animarPerno, nombre: 'Perno y tuerca', det: 'Fijaciones' }
     ]
   };
-  var DURACION = { automotriz: 9, ferreteria: 6.5 };
+  var DURACION = { automotriz: 13, ferreteria: 6.5 };
 
   /* ── Pedestal, sombra y halo ── */
   var pedestal = new T.Group();
@@ -461,6 +615,7 @@
       saliendo = { g: actual, t: 0 };
     }
     indice = k; actual = nueva; actualDef = lista[k];
+    etapas.a = etapas.b = etapas.c = 0; ponerFoco(null);
     actual.scale.setScalar(actual.userData.escala); actual.rotation.y = actual.userData.rotY;
     if (actual.parent !== flota) flota.add(actual);
     tIntro = quieto ? 3 : 0; tLocal = 0; aplicarIntro(actual, tIntro);
@@ -474,7 +629,9 @@
     if (l === linea && actual) return;
     linea = l;
     var acento = l === 'ferreteria' ? 0xf2a93b : 0xe2463f;
-    escena.environment = entorno(acento);
+    escena.environment = l === 'automotriz' && hdri ? hdri : entorno(acento);
+    ponerFoco(null); pintarControles();
+    M.pedestal.envMapIntensity = l === 'automotriz' ? 0.12 : 1; M.pedestal.roughness = l === 'automotriz' ? 0.55 : 0.35;
     aro.material.color.setHex(acento); haloMat.color.setHex(acento); polvoMat.color.setHex(acento);
     mostrar(0);
   }
@@ -499,6 +656,113 @@
   window.addEventListener('pointermove', function (e) { if (e.pointerType === 'touch') return; tx = (e.clientX / window.innerWidth - 0.5) * 2; ty = (e.clientY / window.innerHeight - 0.5) * 2; pedir(); }, { passive: true });
   window.addEventListener('scroll', function () { scrollP = Math.min(1, window.scrollY / Math.max(1, alto)); pedir(); }, { passive: true });
 
+  /* ── Interacción automotriz: puntos clicables, enfoque de cámara, controles y arrastre ── */
+  var hero = canvas.parentNode;
+  var INFO = {
+    motor: { t: 'Motor', d: 'Filtros, aceites, bujías, correas y refrigeración.', grupos: ['Motor', 'Filtros', 'Lubricantes', 'Encendido', 'Refrigeración'], q: 'filtro' },
+    frenos: { t: 'Frenos', d: 'Pastillas, discos, calipers y líquido de frenos.', grupos: ['Frenos'], q: 'freno' },
+    suspension: { t: 'Suspensión', d: 'Amortiguadores, resortes, bandejas y rótulas.', grupos: ['Suspensión', 'Suspension'], q: 'amortiguador' },
+    escape: { t: 'Escape', d: 'Silenciadores, catalizadores, flexibles y abrazaderas.', grupos: ['Escape'], q: 'silenciador' },
+    ruedas: { t: 'Ruedas', d: 'Neumáticos, llantas, pernos y válvulas.', grupos: ['Neumáticos', 'Ruedas', 'Llantas'], q: 'neumático' }
+  };
+  var capa = document.createElement('div'); capa.className = 'hotspots'; capa.setAttribute('aria-label', 'Partes del auto');
+  var botonesHs = {};
+  Object.keys(INFO).forEach(function (z) {
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'hotspot'; b.setAttribute('data-zona', z);
+    b.innerHTML = '<i aria-hidden="true"></i><span></span>'; b.querySelector('span').textContent = INFO[z].t;
+    capa.appendChild(b); botonesHs[z] = b;
+  });
+  var panel = document.createElement('div'); panel.className = 'foco-panel vidrio'; panel.hidden = true;
+  panel.innerHTML = '<span class="foco-panel__eti">Repuestos para</span><b class="foco-panel__tit"></b><p class="foco-panel__txt"></p>' +
+    '<div class="foco-panel__acc"><button type="button" class="btn btn--acento" data-foco-ver>Ver en el catálogo</button><button type="button" class="btn btn--vidrio" data-foco-volver>Volver</button></div>';
+  var ctrl = document.createElement('div'); ctrl.className = 'auto-ctrl vidrio';
+  ctrl.innerHTML = '<button type="button" data-ctrl="pausa"></button><button type="button" data-ctrl="despiece"></button><span class="auto-ctrl__ayuda">Arrastra para girar</span>';
+  hero.appendChild(capa); hero.appendChild(panel); hero.appendChild(ctrl);
+  function pintarControles() {
+    ctrl.hidden = linea !== 'automotriz'; capa.hidden = linea !== 'automotriz';
+    var bp = ctrl.querySelector('[data-ctrl="pausa"]'), bd = ctrl.querySelector('[data-ctrl="despiece"]');
+    bp.textContent = pausado ? '▶ Seguir' : '❚❚ Pausar'; bp.setAttribute('aria-pressed', String(pausado));
+    bd.textContent = (modoAuto ? etapas.a > 0.5 : despiece) ? 'Armar' : 'Despiece'; bd.setAttribute('aria-pressed', String(!modoAuto && despiece));
+  }
+  function ponerFoco(z) {
+    foco = z || null;
+    hero.classList.toggle('con-foco', !!foco);
+    Object.keys(botonesHs).forEach(function (k) { botonesHs[k].classList.toggle('activo', k === foco); });
+    if (!foco) { panel.hidden = true; pedir(); return; }
+    modoAuto = false; despiece = true; pausado = true;
+    panel.querySelector('.foco-panel__tit').textContent = INFO[foco].t;
+    panel.querySelector('.foco-panel__txt').textContent = INFO[foco].d;
+    panel.querySelector('[data-foco-ver]').textContent = 'Ver repuestos de ' + INFO[foco].t.toLowerCase();
+    panel.hidden = false; pintarControles(); pedir();
+  }
+  function filtrarCatalogo(z) {
+    var inf = INFO[z], buscar = document.getElementById('buscar'), chip = null;
+    var chips = Array.prototype.slice.call(document.querySelectorAll('#chips [data-grupo]'));
+    inf.grupos.some(function (g) { chip = chips.filter(function (c) { return c.getAttribute('data-grupo').toLowerCase() === g.toLowerCase(); })[0]; return !!chip; });
+    if (buscar) { buscar.value = chip ? '' : inf.q; buscar.dispatchEvent(new Event('input', { bubbles: true })); }
+    if (chip) chip.click(); else if (chips[0]) chips[0].click();
+    var cat = document.getElementById('catalogo'); if (cat) cat.scrollIntoView({ behavior: quieto ? 'auto' : 'smooth' });
+  }
+  capa.addEventListener('click', function (e) { var b = e.target.closest('[data-zona]'); if (b) ponerFoco(b.getAttribute('data-zona') === foco ? null : b.getAttribute('data-zona')); });
+  panel.addEventListener('click', function (e) {
+    if (e.target.closest('[data-foco-ver]')) filtrarCatalogo(foco);
+    if (e.target.closest('[data-foco-volver]')) ponerFoco(null);
+  });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && foco) ponerFoco(null); });
+  ctrl.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-ctrl]'); if (!b) return;
+    if (b.getAttribute('data-ctrl') === 'pausa') {
+      pausado = !pausado;
+      if (!pausado) { ponerFoco(null); modoAuto = true; tLocal = Math.min(tLocal, 2); }
+    } else {
+      var abierto = modoAuto ? etapas.a > 0.5 : despiece;
+      modoAuto = false; despiece = !abierto; pausado = true; if (!despiece) ponerFoco(null);
+    }
+    pintarControles(); pedir();
+  });
+  // Arrastrar para girar (en celular solo horizontal: el scroll vertical sigue funcionando)
+  var arrastre = null, giroUser = 0, inclUser = 0;
+  hero.addEventListener('pointerdown', function (e) {
+    if (linea !== 'automotriz' || e.button > 0 || e.target.closest('a,button,input,select,textarea,.hero__texto,.flot,.pieza-info,.foco-panel')) return;
+    arrastre = { x: e.clientX, y: e.clientY, g: giroUser, i: inclUser, tipo: e.pointerType };
+  });
+  window.addEventListener('pointermove', function (e) {
+    if (!arrastre) return;
+    giroUser = arrastre.g + (e.clientX - arrastre.x) * 0.009;
+    if (arrastre.tipo === 'mouse') inclUser = Math.max(-0.25, Math.min(0.3, arrastre.i + (e.clientY - arrastre.y) * 0.004));
+    pedir();
+  }, { passive: true });
+  window.addEventListener('pointerup', function () { arrastre = null; });
+  window.addEventListener('pointercancel', function () { arrastre = null; });
+  // Posición en pantalla de cada punto clicable
+  var vA = new T.Vector3(), vB = new T.Vector3(), camLook = new T.Vector3(), zoomK = 0;
+  function anclaMundo(z, out) {
+    var a = actual && actual.userData.tren && actual.userData.tren.anclas[z]; if (!a) return null;
+    (a.o || actual.userData.base).updateWorldMatrix(true, false);
+    return (a.o || actual.userData.base).localToWorld(out.copy(a.v));
+  }
+  function moverHotspots() {
+    var mostrar = linea === 'automotriz' && actual && actual.userData.listo && (etapas.a > 0.55 || foco) && tIntro >= 1.4;
+    capa.classList.toggle('visible', !!mostrar);
+    if (!mostrar) return;
+    Object.keys(botonesHs).forEach(function (z) {
+      if (!anclaMundo(z, vA)) { botonesHs[z].hidden = true; return; }
+      vA.project(camara); botonesHs[z].hidden = vA.z > 1;
+      botonesHs[z].style.transform = 'translate(' + ((vA.x + 1) / 2 * ancho).toFixed(1) + 'px,' + ((1 - vA.y) / 2 * alto).toFixed(1) + 'px)';
+    });
+  }
+  // Cámara: enfoque suave a la zona elegida
+  function moverCamara(dt) {
+    zoomK += ((foco ? 1 : 0) - zoomK) * Math.min(1, dt * 3);
+    var bx = mx * 0.25, by = 0.5 - my * 0.15, bz = 10;
+    if (foco) anclaMundo(foco, vB);
+    if (zoomK < 0.001) { camara.position.set(bx, by, bz); camLook.set(0, 0, 0); camara.lookAt(camLook); return false; }
+    var d = angosto ? 7 : 5.4;
+    camara.position.set(bx + (vB.x + 0.0 - bx) * zoomK, by + (vB.y + d * 0.28 - by) * zoomK, bz + (vB.z + d - bz) * zoomK);
+    camLook.set(vB.x * zoomK, vB.y * zoomK, vB.z * zoomK); camara.lookAt(camLook);
+    return Math.abs((foco ? 1 : 0) - zoomK) > 0.002;
+  }
+
   /* ── Bucle: se detiene cuando el inicio no se ve o la pestaña está oculta ── */
   var visible = true, corriendo = false, ultimo = 0, reloj = 0, saltar = false, pedY = -2.05, pedS = 1, giroAuto = 0;
   if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { visible = es[0].isIntersecting; pedir(); }).observe(canvas);
@@ -508,7 +772,7 @@
     if (!visible || document.hidden) { corriendo = false; return; }
     var dt = Math.min(0.05, (ahora - ultimo) / 1000); ultimo = ahora;
     if (movil) { saltar = !saltar; if (saltar) { requestAnimationFrame(cuadro); return; } dt *= 2; }
-    reloj += dt; tLocal += dt;
+    reloj += dt; if (!(pausado && linea === 'automotriz')) tLocal += dt;
     var mov = quieto ? 0 : 1, esAuto = linea === 'automotriz';
     if (actual && tIntro < 3) { tIntro += dt; aplicarIntro(actual, tIntro); }
     if (saliendo) {
@@ -517,18 +781,18 @@
       if (saliendo.t >= 1) terminarSalida();
     }
     if (actual && actualDef) actualDef.anim(actual, tLocal, dt, mov);
-    if (!quieto && tLocal > DURACION[linea]) mostrar(indice + 1);
+    if (!quieto && tLocal > DURACION[linea] && !(linea === 'automotriz' && (pausado || !modoAuto || foco || arrastre))) mostrar(indice + 1);
 
     // pedestal: más ancho y más alto para los autos (tornamesa)
     pedY += ((esAuto ? -1.45 : -2.05) - pedY) * 0.08; pedS += ((esAuto ? 1.5 : 1) - pedS) * 0.08;
     pedestal.position.y = pedY; pedestal.scale.set(pedS, 1, pedS);
-    flota.scale.setScalar(angosto && esAuto ? 0.8 : 1);
+    flota.scale.setScalar(angosto && esAuto ? 1.12 : 1);
     mx += (tx - mx) * 0.06; my += (ty - my) * 0.06;
     if (esAuto) {
-      giroAuto += dt * 0.32 * mov;
+      if (!pausado && !foco && !arrastre) giroAuto += dt * 0.32 * mov;
       flota.position.y = pedY + 0.21 - scrollP * 0.6;
-      flota.rotation.y = -0.6 + giroAuto + mx * 0.3;
-      flota.rotation.x = 0.05 + my * 0.08;
+      flota.rotation.y = -0.6 + giroAuto + giroUser + mx * 0.3 * (1 - zoomK);
+      flota.rotation.x = 0.05 + inclUser + my * 0.08 * (1 - zoomK);
     } else {
       flota.position.y = 0.25 + Math.sin(reloj * 1.3) * 0.12 * mov - scrollP * 0.6;
       flota.rotation.y = mx * 0.35 + scrollP * 1.6 + Math.sin(reloj * 0.4) * 0.25 * mov;
@@ -536,10 +800,11 @@
     }
     if (actual && actual.userData.tipo === 'auto') actual.traverse(function (o) { if (o.userData.faro === 1) o.material.emissiveIntensity = brilloFaro; else if (o.userData.faro === 2) o.material.emissiveIntensity = brilloCola; });
     polvo.rotation.y += dt * 0.03 * mov; polvo.position.y = (reloj * 0.08 * mov) % 1;
-    camara.position.x = mx * 0.25; camara.position.y = 0.5 - my * 0.15;
-    camara.lookAt(0, 0, 0);
+    var camMov = moverCamara(dt);
     renderer.render(escena, camara);
-    var animando = !quieto || tIntro < 3 || saliendo || Math.abs(tx - mx) > 0.001;
+    moverHotspots();
+    if (linea === 'automotriz' && modoAuto && (reloj % 0.5) < dt) pintarControles();
+    var animando = !quieto || tIntro < 3 || saliendo || camMov || arrastre || Math.abs(tx - mx) > 0.001 || (linea === 'automotriz' && Math.abs(etapas.a - (despiece ? 1 : 0)) > 0.002);
     if (animando) requestAnimationFrame(cuadro); else corriendo = false;
   }
 

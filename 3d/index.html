@@ -20,7 +20,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=3d3">
+<link rel="stylesheet" href="styles.css?v=3d4">
 </head>
 <body data-linea="automotriz">
 <div class="demo-aviso" role="note">DEMO 3D · productos, precios y stock de ejemplo</div>
@@ -392,11 +392,11 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="config.js?v=3d2"></script>
-<script src="assets/datos-demo.js?v=3d2"></script>
-<script src="iconos-productos.js?v=3d2"></script>
-<script src="main.js?v=3d2"></script>
-<script src="efectos.js?v=3d2"></script>
+<script src="config.js?v=3d4"></script>
+<script src="assets/datos-demo.js?v=3d4"></script>
+<script src="iconos-productos.js?v=3d4"></script>
+<script src="main.js?v=3d4"></script>
+<script src="efectos.js?v=3d4"></script>
 <script>
   /* El motor 3D (three.js, ~170 KB comprimido) se carga después de que la página ya se ve y responde.
      Con "ahorro de datos" activo no se carga: queda el fondo de luz en CSS. */
@@ -404,7 +404,7 @@
     var c = navigator.connection || {};
     if (c.saveData || /(^|-)2g$/.test(c.effectiveType || '')) { document.documentElement.classList.add('sin-3d'); return; }
     function cargar(src, listo) { var s = document.createElement('script'); s.src = src; s.async = true; s.onload = listo; s.onerror = function () { document.documentElement.classList.add('sin-3d'); }; document.body.appendChild(s); }
-    function iniciar() { cargar('lib/three.min.js', function () { cargar('escena3d.js?v=3d3'); }); }
+    function iniciar() { cargar('lib/three.min.js', function () { cargar('escena3d.js?v=3d4'); }); }
     if (document.readyState === 'complete') setTimeout(iniciar, 50); else window.addEventListener('load', function () { setTimeout(iniciar, 50); });
   })();
 </script>
