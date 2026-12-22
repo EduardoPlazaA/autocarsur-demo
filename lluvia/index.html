@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="es-CL">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>AutoCarSur · Repuestos, ferretería y taller en Alerce, Puerto Montt</title>
+<meta name="description" content="Repuestos automotrices, lubricantes, ferretería y taller en Alerce, Puerto Montt. Revisa el stock, arma tu cotización y retira en el local.">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0B0B0C">
+<link rel="icon" href="assets/autocarsur-logo.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/logo-1024.png">
+<link rel="preload" href="assets/fuentes/archivo-expandida.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="estilos.css?v=1">
+</head>
+<body>
+<a class="salto" href="#catalogo">Saltar al catálogo</a>
+<p class="demo" role="note">Demo: productos, precios y stock de ejemplo</p>
+
+<header class="cab" id="cab">
+  <a class="cab__marca" href="#inicio" aria-label="AutoCarSur, inicio"><img src="assets/autocarsur-logo.svg" alt="" width="44" height="44"><span>AutoCarSur</span></a>
+  <nav class="cab__nav" aria-label="Principal">
+    <a href="#tablero">Luces del tablero</a><a href="#catalogo">Catálogo</a><a href="#ferreteria">Ferretería</a><a href="#taller">Taller</a><a href="#locales">Locales</a>
+  </nav>
+  <button class="cab__cot" type="button" data-abrir-cot>Cotización <b data-cot-n>0</b></button>
+  <details class="cab__menu"><summary aria-label="Menú"><i></i><i></i></summary>
+    <nav aria-label="Menú"><a href="#tablero">Luces del tablero</a><a href="#catalogo">Catálogo</a><a href="#ferreteria">Ferretería</a><a href="#taller">Taller</a><a href="#locales">Locales</a></nav>
+  </details>
+</header>
+
+<main>
+<section class="vidrio" id="inicio" aria-labelledby="titular">
+  <picture class="vidrio__foto"><source media="(max-width:700px)" srcset="assets/portada-celular.webp"><img src="assets/portada.webp" alt="" width="1440" height="860" fetchpriority="high"></picture>
+  <canvas class="vidrio__lienzo" id="lienzo" aria-hidden="true"></canvas>
+  <div class="vidrio__texto">
+    <h1 id="titular"><span data-vidrio>Repuestos</span> <span data-vidrio>para donde</span> <span data-vidrio>llueve de</span> <span data-vidrio>verdad.</span></h1>
+    <p>Repuestos, ferretería y taller en Alerce, Puerto Montt. Cotiza aquí y retira en el local.</p>
+    <form class="busca" id="busca-portada" role="search">
+      <label class="sr" for="q-portada">Buscar en el catálogo</label>
+      <input id="q-portada" type="search" placeholder="Plumillas, batería, taladro…" autocomplete="off">
+      <button type="submit">Buscar</button>
+    </form>
+  </div>
+  <fieldset class="perilla" id="perilla">
+    <legend>Limpiaparabrisas</legend>
+    <div class="perilla__ops">
+      <label><input type="radio" name="plumilla" value="0"><span>Off</span></label>
+      <label><input type="radio" name="plumilla" value="1" checked><span>Int</span></label>
+      <label><input type="radio" name="plumilla" value="2"><span>1</span></label>
+      <label><input type="radio" name="plumilla" value="3"><span>2</span></label>
+    </div>
+  </fieldset>
+</section>
+
+<section class="tablero" id="tablero" aria-labelledby="tab-t">
+  <div class="tablero__cab"><h2 id="tab-t">¿Qué luz se te prendió?</h2><p>Tócala en el tablero. Te decimos qué significa, si puedes seguir manejando y qué repuesto suele ser.</p></div>
+  <div class="tablero__cuerpo">
+    <div class="dial" id="dial">
+      <svg class="dial__esc" viewBox="0 0 600 600" aria-hidden="true"><g id="dial-marcas"></g><g class="dial__aguja" id="aguja"><path d="M296 178 L298.6 62 L301.4 62 L304 178 Z"/></g></svg>
+      <div class="dial__centro" aria-hidden="true"><span id="dial-nivel"></span></div>
+    </div>
+    <div class="lectura" id="lectura" aria-live="polite"></div>
+  </div>
+</section>
+
+<section class="meson" id="catalogo" aria-labelledby="cat-t">
+  <div class="meson__cab"><h2 id="cat-t">El mesón, <br>sin hacer la fila.</h2>
+    <div><p>Precios con IVA. El stock suma los dos locales. Agrega lo que necesitas y te lo dejamos listo para retirar. <span data-estado-datos></span></p></div></div>
+  <div class="filtros">
+    <div class="filtros__fila">
+      <label class="filtros__q"><span class="sr">Buscar producto</span><input type="search" id="buscar" placeholder="Nombre, código o vehículo" autocomplete="off"></label>
+      <div class="lineas" role="group" aria-label="Línea"><button type="button" data-linea="" aria-pressed="true">Todo</button><button type="button" data-linea="automotriz" aria-pressed="false">Automotriz</button><button type="button" data-linea="ferreteria" aria-pressed="false">Ferretería</button></div>
+      <label class="constock"><input type="checkbox" id="solo-stock" checked> Solo con stock</label>
+    </div>
+    <div class="grupos" id="grupos" role="group" aria-label="Categoría"></div>
+  </div>
+  <div class="hoja" id="hoja"><noscript><p>Activa JavaScript para ver el catálogo, o escríbenos por WhatsApp al +56 9 5921 8954.</p></noscript></div>
+  <div class="meson__pie"><p id="cuenta" role="status"></p><button type="button" class="bt bt--linea" id="ver-mas" hidden>Ver más</button></div>
+</section>
+
+<section class="muro" id="ferreteria" aria-labelledby="fer-t">
+  <div class="muro__cab"><h2 id="fer-t">La ferretería cuelga al lado.</h2><p>Herramientas, fijaciones, electricidad y gasfitería en el mismo viaje. Descuelga una y queda en tu cotización.</p></div>
+  <div class="muro__panel" id="muro"></div>
+  <button type="button" class="bt bt--negro" data-ir-linea="ferreteria">Ver toda la ferretería</button>
+</section>
+
+<section class="taller" id="taller" aria-labelledby="tal-t">
+  <div class="taller__cab"><h2 id="tal-t">¿Cuántos kilómetros lleva?</h2><p>Mueve el odómetro y mira qué le va tocando. Es una pauta general: el manual de tu auto manda.</p></div>
+  <div class="odo">
+    <div class="odo__num" id="odo" aria-hidden="true"></div>
+    <label class="odo__barra"><span class="sr">Kilometraje</span><input type="range" id="km" min="5000" max="200000" step="1000" value="38000"></label>
+  </div>
+  <ul class="pauta" id="pauta"></ul>
+  <div class="reserva">
+    <div class="reserva__txt"><h3>Trae el auto a Gabriela Mistral</h3><p>Elige servicio, día y hora. Te confirmamos por WhatsApp y pagas cuando esté listo.</p>
+      <p class="reserva__toca" id="toca" hidden></p></div>
+    <form id="form-agenda" class="orden" novalidate>
+      <label class="w2">Servicio<select name="servicio" required><option value="">Elige un servicio</option><option>Cambio de aceite y filtros</option><option>Pastillas y discos de freno</option><option>Batería y sistema eléctrico</option><option>Mantención preventiva</option><option>Diagnóstico / otro</option></select></label>
+      <label>Marca<select name="marca" required><option value="">Marca</option><option>Toyota</option><option>Chevrolet</option><option>Hyundai</option><option>Kia</option><option>Nissan</option><option>Suzuki</option><option>Mazda</option><option>Peugeot</option><option>Mitsubishi</option><option>Ford</option><option>Chery</option><option>Great Wall</option><option>Otra</option></select></label>
+      <label>Modelo y año<input name="modelo" placeholder="Yaris 2018" required maxlength="40"></label>
+      <label>Patente (opcional)<input name="patente" placeholder="ABCD12" maxlength="8" autocapitalize="characters"></label>
+      <label>Día<input type="date" name="fecha" id="agenda-fecha" required></label>
+      <div class="horas w2" id="agenda-horas" role="radiogroup" aria-label="Horas disponibles"><p>Elige un día para ver las horas libres.</p></div>
+      <label>Nombre<input name="nombre" autocomplete="name" required maxlength="60"></label>
+      <label>WhatsApp<input name="telefono" type="tel" autocomplete="tel" placeholder="+56 9" required maxlength="16"></label>
+      <label class="trampa" aria-hidden="true">No llenar<input name="web" tabindex="-1" autocomplete="off"></label>
+      <button class="bt bt--rojo w2" type="submit">Reservar hora</button>
+      <p class="msg w2" id="agenda-msg" role="status"></p>
+    </form>
+  </div>
+</section>
+
+<section class="locales" id="locales" aria-labelledby="loc-t">
+  <div class="locales__cab"><h2 id="loc-t">Dos locales, los dos en Alerce.</h2><p><b data-abierto>Lunes a sábado</b> <span data-abierto-sub>de 09:30 a 19:30</span></p></div>
+  <div class="letreros">
+    <article class="letrero"><div class="letrero__placa"><h3>Violeta Parra</h3><p>Av. Violeta Parra 5191, Local 22</p><p class="letrero__que">Casa matriz: repuestos, lubricantes y ferretería</p>
+      <div><a class="bt bt--blanco" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&amp;destination=Av.+Violeta+Parra+5191,+Alerce,+Puerto+Montt">Cómo llegar</a><button class="bt bt--borde" type="button" data-ver-mapa="Av. Violeta Parra 5191, Alerce, Puerto Montt">Ver mapa</button></div></div><div class="letrero__mapa" hidden></div></article>
+    <article class="letrero letrero--2"><div class="letrero__placa"><h3>Gabriela Mistral</h3><p>Av. Gabriela Mistral 957</p><p class="letrero__que">Repuestos, ferretería y taller</p>
+      <div><a class="bt bt--blanco" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&amp;destination=Av.+Gabriela+Mistral+957,+Alerce,+Puerto+Montt">Cómo llegar</a><button class="bt bt--borde" type="button" data-ver-mapa="Av. Gabriela Mistral 957, Alerce, Puerto Montt">Ver mapa</button></div></div><div class="letrero__mapa" hidden></div></article>
+  </div>
+  <div class="dudas"><h3>Antes de venir</h3><div>
+    <details><summary>¿Puedo pagar en la web?</summary><p>No. Aquí cotizas y agendas. Pagas en el local al retirar o cuando termina el servicio.</p></details>
+    <details><summary>¿Cuánto dura una cotización?</summary><p>Siete días corridos. Después los precios pueden cambiar.</p></details>
+    <details><summary>¿Y si no encuentro mi repuesto?</summary><p>Mándanos por WhatsApp la marca, el modelo, el año y, si puedes, una foto de la pieza. Te decimos si lo tenemos o si se puede pedir.</p></details>
+  </div></div>
+</section>
+</main>
+
+<footer class="pie">
+  <p class="pie__marca" aria-hidden="true">AutoCarSur</p>
+  <div class="pie__fila"><p><a href="https://wa.me/56959218954" target="_blank" rel="noopener">WhatsApp +56 9 5921 8954</a><br>Lunes a sábado, 09:30 a 19:30</p><p>Your Auto Partner<br>Alerce, Puerto Montt</p>
+  <p class="pie__leg">© 2026 AutoCarSur. Precios con IVA, sujetos a stock. Fotos de productos referenciales. Auto 3D de la portada: <a href="https://sketchfab.com/3d-models/2023-toyota-corolla-hybrid-cd2f6b34664442ad906a40bd00136881" target="_blank" rel="noopener">modelo de tonielpro520</a>, <a href="https://creativecommons.org/licenses/by/4.0/deed.es" target="_blank" rel="noopener">CC BY 4.0</a>, modificado: sin logos y con otro color.</p></div>
+</footer>
+
+<a class="wa" id="wa" href="https://wa.me/56959218954?text=Hola%20AutoCarSur%2C%20tengo%20una%20consulta." target="_blank" rel="noopener" aria-label="Escribir por WhatsApp"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3a13 13 0 0 0-11.2 19.6L3 29l6.6-1.7A13 13 0 1 0 16 3Zm0 23.6a10.6 10.6 0 0 1-5.4-1.5l-.4-.2-3.9 1 1-3.8-.2-.4A10.6 10.6 0 1 1 16 26.6Zm5.8-7.9c-.3-.2-1.9-.9-2.2-1s-.5-.2-.7.2-.8 1-1 1.2-.4.2-.7 0a8.7 8.7 0 0 1-4.3-3.8c-.3-.6.3-.5.9-1.7.1-.2 0-.4 0-.5l-1-2.4c-.3-.6-.5-.5-.7-.5h-.6a1.2 1.2 0 0 0-.9.4 3.6 3.6 0 0 0-1.1 2.7 6.3 6.3 0 0 0 1.3 3.3 14.4 14.4 0 0 0 5.5 4.9c2 .9 2.8.9 3.8.8a3.3 3.3 0 0 0 2.1-1.5 2.7 2.7 0 0 0 .2-1.5c0-.2-.3-.3-.6-.4Z"/></svg></a>
+
+<dialog class="cot" id="cot" aria-labelledby="cot-t">
+  <div class="cot__cab"><h2 id="cot-t">Tu cotización</h2><button type="button" data-cerrar-cot aria-label="Cerrar">×</button></div>
+  <p class="cot__vacio" id="cot-vacio">Todavía no agregas nada. Busca en el catálogo y toca «Agregar».</p>
+  <ul id="cot-items"></ul>
+  <dl id="cot-totales" hidden><div><dt>Neto</dt><dd data-neto></dd></div><div><dt>IVA 19 %</dt><dd data-iva></dd></div><div class="tot"><dt>Total</dt><dd data-total></dd></div></dl>
+  <form id="form-cot" class="orden" novalidate hidden>
+    <label>Nombre<input name="nombre" autocomplete="name" required maxlength="60"></label>
+    <label>WhatsApp<input name="telefono" type="tel" autocomplete="tel" required maxlength="16" placeholder="+56 9"></label>
+    <label class="w2">Retiro en<select name="local"><option>Violeta Parra</option><option>Gabriela Mistral</option></select></label>
+    <label class="trampa" aria-hidden="true">No llenar<input name="web" tabindex="-1" autocomplete="off"></label>
+    <button class="bt bt--rojo w2" type="submit">Generar cotización</button>
+  </form>
+  <div id="cot-listo" hidden><p class="cot__num">Cotización <b data-cot-numero></b></p><p>Válida por 7 días. Confírmala por WhatsApp y un vendedor revisa el stock.</p>
+    <a class="bt bt--rojo" id="cot-wa" target="_blank" rel="noopener">Confirmar por WhatsApp</a><button class="bt bt--linea" type="button" id="cot-pdf">Imprimir o guardar PDF</button><button class="bt bt--linea" type="button" id="cot-nueva">Empezar otra</button></div>
+  <p class="msg" id="cot-msg" role="status"></p>
+</dialog>
+<div class="aviso" id="aviso" role="status" aria-live="polite"></div>
+
+<script defer src="config.js?v=1"></script>
+<script defer src="assets/datos-demo.js?v=1"></script>
+<script defer src="iconos-productos.js?v=1"></script>
+<script defer src="main.js?v=1"></script>
+</body>
+</html>
