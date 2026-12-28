@@ -178,6 +178,7 @@ input[type=range]::-moz-range-thumb{width:26px;height:44px;border-radius:5px;bac
 .ana__escena{position:absolute;left:36%;right:0;top:6%;bottom:4%;overflow:hidden}
 .ana__caja{position:absolute;left:0;top:0;width:2200px;height:1238px;transform-origin:0 0;transition:transform 1.1s cubic-bezier(.45,0,.15,1);-webkit-mask:linear-gradient(90deg,transparent,#000 16% 84%,transparent);mask:linear-gradient(90deg,transparent,#000 16% 84%,transparent)}
 .ana__caja img,.ana__caja video{position:absolute;inset:0;width:100%;height:100%;max-width:none;object-fit:cover}
+.ana__caja img,.ana__caja video{-webkit-mask:linear-gradient(transparent,#000 16% 84%,transparent);mask:linear-gradient(transparent,#000 16% 84%,transparent)}
 .ana__caja video{opacity:0;transition:opacity .35s}.ana__caja.video video{opacity:1}.ana__caja img{transition:opacity .2s .35s}.ana__caja.video img{opacity:0}
 .ana__foco{position:absolute;left:36%;right:0;top:6%;bottom:4%;background:radial-gradient(circle closest-side,transparent 45%,rgba(0,0,0,.78) 120%);opacity:0;transition:opacity .8s;pointer-events:none}.ana__foco.on{opacity:1}
 .ana__escena::after{content:"";position:absolute;inset:0;background:linear-gradient(#000,transparent 14% 84%,#000)}
