@@ -265,7 +265,7 @@
         var t = HORARIO[el.getAttribute('data-local')][k], ab = !!t && h >= t[0] && h < t[1];
         el.textContent = ab ? 'Abierto ahora, hasta las ' + t[1] : t && h < t[0] ? 'Cerrado ahora, abre a las ' + t[0] : 'Cerrado ahora'; el.classList.toggle('cerrado', !ab); el.hidden = false;
         // en feriado no se promete nada según el horario normal
-        if (feriado) { el.textContent = 'Hoy es feriado: revisa nuestras redes'; el.classList.add('cerrado'); }
+        if (feriado) { el.textContent = 'Hoy es feriado: revisa nuestro Instagram'; el.classList.add('cerrado'); }
       });
     }
     estado(); setInterval(estado, 60000);
