@@ -22,7 +22,7 @@
   var ahorro = !!(navigator.connection && navigator.connection.saveData), sinMov = quieto || ahorro;
   function initPortada() {
     var v = $('#video'); if (sinMov) return;
-    v.muted = true; v.src = 'assets/kia/lluvia.mp4?v=4';
+    v.muted = true; v.src = 'assets/kia/lluvia.mp4?v=6';
     new IntersectionObserver(function (es) { if (es[es.length - 1].isIntersecting) { var p = v.play(); if (p) p.catch(function () {}); } else v.pause(); }).observe(v);
   }
 
