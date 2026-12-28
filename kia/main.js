@@ -61,7 +61,7 @@
     v.addEventListener('playing', function () { if (activa === 5) caja.classList.add('video'); });
     new IntersectionObserver(function (es, io) {
       if (!es[0].isIntersecting) return; io.disconnect();
-      if (!sinMov && !v.getAttribute('src')) { v.muted = true; v.preload = 'auto'; v.src = 'assets/kia/armado.mp4?v=4'; if (activa === 5) armar(); }
+      if (!sinMov && !v.getAttribute('src')) { v.muted = true; v.preload = 'auto'; v.src = 'assets/kia/armado.mp4?v=5'; if (activa === 5) armar(); }
     }, { rootMargin: '150% 0px' }).observe(sec);
     addEventListener('scroll', pedir, { passive: true });
     addEventListener('resize', function () { encuadrar(activa); });
