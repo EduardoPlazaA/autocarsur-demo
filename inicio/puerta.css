@@ -58,9 +58,7 @@
 
 /* tablero de taller: cada herramienta llega a su gancho */
 .tabla{position:relative;width:min(100%,max(560px,calc((100svh - 340px)*16/9)));aspect-ratio:16/9;justify-self:center;border-radius:14px;background:#b7201b url(assets/tablero/tablero.webp) center/cover;overflow:hidden}
-.tb{position:absolute;left:var(--x);top:var(--y);width:var(--w);padding:0;border:0;background:none;opacity:0;visibility:hidden;transform:translate(var(--dx),-30vh) rotate(var(--g)) scale(1.5);will-change:transform;
-  transition:transform .7s cubic-bezier(.4,0,.6,1),opacity .35s .3s,visibility 0s .7s}
-.tb.puesta{opacity:1;visibility:visible;transform:none;transition:transform .85s cubic-bezier(.22,1.2,.36,1),opacity .25s}
+.tb{position:absolute;left:var(--x);top:var(--y);width:var(--w);padding:0;border:0;background:none;opacity:0;visibility:hidden;will-change:transform}
 .tb img{width:100%;height:auto;filter:drop-shadow(10px 14px 8px rgba(40,0,0,.5));transition:transform .25s var(--sal)}
 .tb:hover img,.tb:focus-visible img{transform:translateY(-6px) scale(1.04)}
 @media(max-width:700px){
@@ -75,12 +73,11 @@
   .puerta__txt strong{font-size:min(2rem,4.6vh)}.puerta__txt strong br{display:none}.puerta__txt em{font-size:.95rem}
 }
 @media(min-width:701px) and (max-height:620px){.puerta__lado{padding-top:145px;padding-bottom:28px;gap:10px}.puerta__txt em{display:none}}
-.tb:nth-child(odd){--dx:-45vw;--g:-55deg}.tb:nth-child(even){--dx:45vw;--g:50deg}
 .ferin__pie{display:flex;justify-content:space-between;gap:16px;margin:0;font-size:.95rem;font-weight:500}
 @media(max-width:700px){
   .tabla{width:min(100%,max(230px,calc((100svh - 385px)*4/5)))}
   .ferin__pie{font-size:.82rem}
 }
 @media(max-height:720px){.ferin__txt p{display:none}.ferin__fijo{padding-top:84px}}
-@media(prefers-reduced-motion:reduce){[data-mundo=ferreteria] .ferin{height:auto}.ferin__fijo{position:static;height:auto;min-height:100svh}.tb{transition:none!important}}
+@media(prefers-reduced-motion:reduce){[data-mundo=ferreteria] .ferin{height:auto}.ferin__fijo{position:static;height:auto;min-height:100svh}}
 @media(max-width:700px) and (max-height:600px){.tabla{width:min(100%,max(160px,calc((100svh - 330px)*4/5)))}}
