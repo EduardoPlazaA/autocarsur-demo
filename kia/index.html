@@ -10,7 +10,7 @@
 <link rel="icon" href="assets/autocarsur-logo.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="assets/logo-1024.png">
 <link rel="preload" href="assets/fuentes/archivo-expandida.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="estilos.css?v=k3">
+<link rel="stylesheet" href="estilos.css?v=k4">
 </head>
 <body>
 <a class="salto" href="#catalogo">Saltar al catálogo</a>
@@ -43,7 +43,10 @@
 
 <section class="ana" id="anatomia" aria-labelledby="ana-t">
   <div class="ana__fijo">
-    <canvas class="ana__lienzo" id="ana-lienzo" role="img" aria-label="Un Kia Rio 5 rojo desarmado en piezas que se vuelve a armar"></canvas>
+    <div class="ana__escena" id="ana-escena" role="img" aria-label="Un Kia Rio 5 rojo desarmado en piezas que se vuelve a armar">
+      <div class="ana__caja" id="ana-caja"><img id="ana-foto" src="assets/kia/despiece.webp?v=4" loading="lazy" alt="" width="2576" height="1449"><video id="ana-video" muted playsinline preload="none"></video></div>
+    </div>
+    <div class="ana__foco" id="ana-foco" aria-hidden="true"></div>
     <div class="ana__cab"><h2 id="ana-t">Tu auto,<br>pieza por pieza.</h2><a class="ana__saltar" href="#catalogo">Saltar al catálogo</a></div>
     <article class="etapa" data-etapa="0"><span class="etapa__n">Motor</span><h3>El motor respira y se lubrica</h3><p>Filtros y bujías al día evitan que el motor trabaje forzado.</p><div class="etapa__prod" data-grupos="Motor"></div></article>
     <article class="etapa" data-etapa="1"><span class="etapa__n">Frenos</span><h3>Frenos para calle mojada</h3><p>Con lluvia se frena más largo. Revisa pastillas antes del invierno.</p><div class="etapa__prod" data-grupos="Frenos"></div></article>
@@ -58,7 +61,7 @@
 
 <section class="aceite" id="aceite" aria-labelledby="ace-t">
   <div class="aceite__fijo">
-    <canvas id="ace-lienzo" aria-hidden="true"></canvas>
+    <video id="ace-video" muted playsinline preload="none" poster="assets/kia/aceite.webp?v=4" aria-hidden="true"></video>
     <div class="aceite__txt"><h2 id="ace-t">Aceite, filtros<br>y lo que sigue.</h2><button class="bt bt--blanco" type="button" id="ver-aceites">Ver lubricantes</button></div>
   </div>
 </section>
@@ -164,8 +167,8 @@
 <div class="aviso" id="aviso" role="status" aria-live="polite"></div>
 
 <script defer src="config.js?v=1"></script>
-<script defer src="assets/datos-demo.js?v=k3"></script>
+<script defer src="assets/datos-demo.js?v=k4"></script>
 <script defer src="iconos-productos.js?v=1"></script>
-<script defer src="main.js?v=k3"></script>
+<script defer src="main.js?v=k4"></script>
 </body>
 </html>

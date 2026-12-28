@@ -173,11 +173,15 @@ input[type=range]::-moz-range-thumb{width:26px;height:44px;border-radius:5px;bac
 .vidrio::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(6,8,11,.82),rgba(6,8,11,.35) 48%,transparent 70%),linear-gradient(transparent 70%,var(--negro));pointer-events:none}
 .vidrio__texto{z-index:1}
 /* anatomía */
-.ana{position:relative;height:620vh;background:#000}
+.ana{position:relative;height:560vh;background:#000}
 .ana__fijo{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden}
-.ana__lienzo{position:absolute;inset:0;width:100%;height:100%}
-.ana__fijo::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#000 24%,rgba(0,0,0,.75) 34%,transparent 46%);pointer-events:none;z-index:1}
-.ana__lienzo~*{z-index:2}
+.ana__escena{position:absolute;left:36%;right:0;top:6%;bottom:4%;overflow:hidden}
+.ana__caja{position:absolute;left:0;top:0;width:2200px;height:1238px;transform-origin:0 0;transition:transform 1.1s cubic-bezier(.45,0,.15,1);-webkit-mask:linear-gradient(90deg,transparent,#000 16% 84%,transparent);mask:linear-gradient(90deg,transparent,#000 16% 84%,transparent)}
+.ana__caja img,.ana__caja video{position:absolute;inset:0;width:100%;height:100%;max-width:none;object-fit:cover}
+.ana__caja video{opacity:0;transition:opacity .35s}.ana__caja.video video{opacity:1}.ana__caja img{transition:opacity .2s .35s}.ana__caja.video img{opacity:0}
+.ana__foco{position:absolute;left:36%;right:0;top:6%;bottom:4%;background:radial-gradient(circle closest-side,transparent 45%,rgba(0,0,0,.78) 120%);opacity:0;transition:opacity .8s;pointer-events:none}.ana__foco.on{opacity:1}
+.ana__escena::after{content:"";position:absolute;inset:0;background:linear-gradient(#000,transparent 14% 84%,#000)}
+.ana__fijo>:not(.ana__escena):not(.ana__foco){z-index:2}
 .ana__cab{position:absolute;left:var(--pad);top:120px}.ana__cab h2{font-size:clamp(1.9rem,3.6vw,3.4rem)}
 .ana__saltar{display:inline-block;margin-top:14px;padding:10px 0;color:var(--plata);text-underline-offset:4px}
 .etapa{position:absolute;left:var(--pad);bottom:11vh;width:min(400px,32vw);opacity:0;visibility:hidden;translate:0 24px;transition:opacity .35s,translate .45s var(--sal),visibility .35s}
@@ -190,13 +194,13 @@ input[type=range]::-moz-range-thumb{width:26px;height:44px;border-radius:5px;bac
 .ana__nota{position:absolute;right:var(--pad);bottom:18px;color:#8a8e97;font-size:.8rem;max-width:60vw;text-align:right}
 .ana__barra{position:absolute;left:0;right:0;bottom:0;height:3px;background:#1d1f24}.ana__barra i{display:block;height:100%;background:var(--rojo);transform-origin:0 0;transform:scaleX(0)}
 /* aceite */
-.aceite{position:relative;height:240vh;background:#000}
-.aceite__fijo{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden}
-.aceite canvas{position:absolute;inset:0;width:100%;height:100%}
+.aceite{position:relative;height:100vh;height:100svh;overflow:hidden;background:#000}
+.aceite__fijo{height:100%}
+.aceite video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .aceite__txt{position:absolute;left:var(--pad);top:50%;translate:0 -50%;text-shadow:0 2px 16px #000}.aceite__txt .bt{margin-top:24px;text-shadow:none}
 .tablero{margin-top:0;clip-path:none;padding-top:100px}
 @media(max-width:860px){
-  .ana__fijo::before{background:linear-gradient(#000 19%,transparent 27% 51%,#000 57%)}
+  .ana__escena,.ana__foco{left:0;top:15%;bottom:44%}
   .ana__cab{top:100px;right:var(--pad);display:flex;justify-content:space-between;align-items:end;gap:12px}.ana__cab h2{font-size:1.5rem}.ana__saltar{flex:none;font-size:.9rem;margin:0}
   .etapa{left:var(--pad);right:var(--pad);width:auto;top:57svh;bottom:auto}.etapa p{margin:6px 0 10px;font-size:.98rem}.etapa h3{font-size:1.2rem}.etapa__n{margin-bottom:8px}.etapa .fila{padding:7px 0}
   .ana__nota{left:var(--pad);right:var(--pad);bottom:10px;max-width:none;text-align:left;font-size:.72rem}

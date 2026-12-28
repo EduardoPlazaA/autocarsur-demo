@@ -22,92 +22,50 @@
   var ahorro = !!(navigator.connection && navigator.connection.saveData), sinMov = quieto || ahorro;
   function initPortada() {
     var v = $('#video'); if (sinMov) return;
-    v.muted = true; v.src = 'assets/kia/lluvia.mp4?v=3';
+    v.muted = true; v.src = 'assets/kia/lluvia.mp4?v=4';
     new IntersectionObserver(function (es) { if (es[es.length - 1].isIntersecting) { var p = v.play(); if (p) p.catch(function () {}); } else v.pause(); }).observe(v);
   }
 
-  /* ───────── secuencias que avanzan al deslizar ───────── */
-  function img(src, ok) { var i = new Image(); i.onload = ok; i.src = src; return i; }
-  function lista(i) { return i && i.complete && i.naturalWidth; }
-  function cuadros(dir, n, pintar) {
-    var c = [], pedido = false;
-    return {
-      cargar: function () { if (pedido) return; pedido = true; for (var i = 0; i < n; i++) c[i] = img(dir + ('00' + (i + 1)).slice(-3) + '.webp?v=3', pintar); },
-      en: function (p) { var k = Math.round(p * (n - 1)); for (var v = -4; v <= 6; v++) { var s = c[k + v]; if (lista(s) && s.decode) s.decode().catch(function () {}); } for (var d = 0; d < n; d++) { if (lista(c[k - d])) return c[k - d]; if (lista(c[k + d])) return c[k + d]; } return null; }
-    };
-  }
-  function lienzoDe(c) { var g0 = lienzoBase(c); g0.imageSmoothingEnabled = true; g0.imageSmoothingQuality = 'high'; return g0; }
-  function lienzoBase(c) { var d = Math.min(devicePixelRatio || 1, 2), w = Math.round(c.clientWidth * d), h = Math.round(c.clientHeight * d); if (c.width !== w || c.height !== h) { c.width = w; c.height = h; } return c.getContext('2d'); }
-  function avance(sec) { var r = sec.getBoundingClientRect(), t = r.height - innerHeight; return Math.max(0, Math.min(1, t > 0 ? -r.top / t : 0)); }
-  function suave(x) { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); }
-  function mezcla(a, b, t) { return a + (b - a) * t; }
-  function alDeslizar(sec, fn, cargar) {
-    var actual = -1, meta = 0, corre = false, antes = 0, forzar = true;
-    function cuadro(ts) {
-      var dt = antes ? Math.min(.05, (ts - antes) / 1000) : .016; antes = ts; meta = avance(sec);
-      var r = sec.getBoundingClientRect(), lejos = r.bottom < -200 || r.top > innerHeight + 200;
-      if (actual < 0 || lejos || sinMov) actual = meta; else actual += (meta - actual) * (1 - Math.exp(-dt * 8));
-      var quieta = Math.abs(meta - actual) < .0004; if (quieta) actual = meta;
-      if (!lejos || forzar) fn(actual); forzar = false;
-      if (quieta) { corre = false; antes = 0; } else requestAnimationFrame(cuadro);
-    }
-    function pedir() { forzar = true; if (!corre) { corre = true; requestAnimationFrame(cuadro); } }
-    addEventListener('scroll', function () { if (!corre) { corre = true; requestAnimationFrame(cuadro); } }, { passive: true }); addEventListener('resize', pedir);
-    new IntersectionObserver(function (es, io) { if (es[0].isIntersecting) { io.disconnect(); cargar(); pedir(); } }, { rootMargin: '150% 0px' }).observe(sec);
-    return pedir;
-  }
-
-  // funde los bordes de la imagen con el negro de la página
-  function fundir(g, x, y, w, h) {
-    var m = Math.min(w, h) * .2;
-    [[x, y, x + m, y, x - 2, y - 2, m + 2, h + 4], [x + w, y, x + w - m, y, x + w - m, y - 2, m + 2, h + 4], [x, y, x, y + m, x - 2, y - 2, w + 4, m + 2], [x, y + h, x, y + h - m, x - 2, y + h - m, w + 4, m + 2]].forEach(function (a) {
-      var l = g.createLinearGradient(a[0], a[1], a[2], a[3]); l.addColorStop(0, '#000'); l.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = l; g.fillRect(a[4], a[5], a[6], a[7]);
-    });
-  }
-
-  /* anatomía: 5 acercamientos sobre la imagen desarmada y luego el video del armado.
-     Coordenadas en la imagen 2200x1238: centro x, centro y, ancho visible */
+  /* ───────── anatomía ─────────
+     El scroll solo elige la etapa. El movimiento lo hacen una transición CSS y el video, que corren a
+     la velocidad de la pantalla en vez de saltar con la rueda o el dedo.
+     Coordenadas sobre la imagen desarmada a 2200 px de ancho: centro x, centro y, ancho visible */
   var FOCOS = [[760, 820, 1300], [1120, 880, 1150], [1260, 800, 1200], [1240, 730, 1350], [1450, 860, 1450]];
-  var TOMA = [1110, 655, 1560], PARTE = .66;
+  var TOMA = [1110, 655, 1560], FINAL = [1180, 690, 1500];
   function initAnatomia() {
-    var sec = $('#anatomia'), cv = $('#ana-lienzo'), etapas = $$('.etapa'), movil = matchMedia('(max-width:860px)').matches, pintar = function () {};
-    var foto = img('', null), video = cuadros('assets/kia/' + (movil ? 'am' : 'a') + '/', 156, function () { pintar(); }), activa = -1;
-    function dibujar(p) {
-      var g = lienzoDe(cv), W = cv.width, H = cv.height, n = FOCOS.length, i, t;
-      g.fillStyle = '#000'; g.fillRect(0, 0, W, H);
-      // zona libre para la imagen: a la derecha del texto en escritorio, arriba en celular
-      var zx = movil ? 0 : W * .36, zy = movil ? H * .15 : H * .06, zw = movil ? W : W * .64, zh = movil ? H * .41 : H * .9;
-      var armando = suave((p - PARTE) / .28), etapa = p >= PARTE ? (p > PARTE + .2 ? 5 : -1) : Math.min(n - 1, Math.floor(p / PARTE * n));
-      if (p < PARTE || sinMov) {
-        var u = p / PARTE * n; i = Math.min(n - 1, Math.floor(u)); t = suave((u - i) / .35);
-        var de = i ? FOCOS[i - 1] : TOMA, a = FOCOS[i], sale = suave((p - PARTE + .04) / .04);
-        var x = mezcla(mezcla(de[0], a[0], t), TOMA[0], sale), y = mezcla(mezcla(de[1], a[1], t), TOMA[1], sale), an = mezcla(mezcla(de[2], a[2], t), TOMA[2], sale);
-        if (p >= PARTE) { x = TOMA[0]; y = TOMA[1]; an = TOMA[2]; }
-        if (movil) an *= .85;
-        var f = sinMov && p >= PARTE ? fin : foto;
-        if (lista(f)) { var k = f.naturalWidth / 2200, e = Math.min(zw / an, zh / (an * .66)); if (f === fin) { e = Math.min(zw / 1700, zh / 960); x = 1400; y = 800; } var dx = zx + zw / 2 - x * e, dy = zy + zh / 2 - y * e, dw = f.naturalWidth / k * e, dh = f.naturalHeight / k * e; g.drawImage(f, dx, dy, dw, dh); fundir(g, dx, dy, dw, dh);
-          // foco sobre la pieza de la etapa
-          if (p < PARTE && !sinMov) { var luz = t * (1 - sale), cxz = zx + zw / 2, cyz = zy + zh / 2, R2 = Math.min(zw, zh * 1.4), sombra = g.createRadialGradient(cxz, cyz, R2 * .18, cxz, cyz, R2 * .62); sombra.addColorStop(0, 'rgba(0,0,0,0)'); sombra.addColorStop(1, 'rgba(0,0,0,' + .78 * luz + ')'); g.fillStyle = sombra; g.fillRect(0, 0, W, H); } }
-      } else {
-        var q = video.en(armando);
-        if (q) {
-          // del encuadre de la foto al cuadro completo
-          var bx = movil ? 390 : 0, by = 0, bw = movil ? 780 * 2200 / 1135 : 2200, vw = q.naturalWidth, vh = q.naturalHeight;
-          var iw = movil ? 880 * 2200 / 1280 : 2200, ih = iw * vh / vw, ox = movil ? 230 * 2200 / 1280 : 0, m = suave((p - PARTE) / .08);
-          var an2 = mezcla(movil ? TOMA[2] * .85 : TOMA[2], movil ? 1400 : 1800, m), e2 = Math.min(zw / an2, zh / (an2 * .66)), cx = mezcla(TOMA[0], movil ? 1150 : 1200, m), cy = mezcla(TOMA[1], 700, m);
-          var qx = zx + zw / 2 + (ox - cx) * e2, qy = zy + zh / 2 - cy * e2; g.drawImage(q, qx, qy, iw * e2, ih * e2); fundir(g, qx, qy, iw * e2, ih * e2);
-        }
-      }
-      $('#ana-barra').style.transform = 'scaleX(' + p + ')';
-      if (etapa !== activa) { activa = etapa; etapas.forEach(function (el, k2) { var on = k2 === etapa; el.classList.toggle('on', on); el.inert = !on; }); }
+    var sec = $('#anatomia'), escena = $('#ana-escena'), caja = $('#ana-caja'), foco = $('#ana-foco'), foto = $('#ana-foto'), v = $('#ana-video'),
+      etapas = $$('.etapa'), movil = matchMedia('(max-width:860px)'), activa = -1, pend = false;
+    function encuadrar(e) {
+      var W = escena.clientWidth, H = escena.clientHeight, t = e >= 5 ? FINAL : FOCOS[e] || TOMA, an = t[2] * (movil.matches ? .85 : 1),
+        k = Math.min(W / an, H / (an * .66));
+      caja.style.transform = 'translate(' + (W / 2 - t[0] * k) + 'px,' + (H / 2 - t[1] * k) + 'px) scale(' + k + ')';
     }
-    var fin = img('', null), ult = 0, pedir;
-    pintar = function () { dibujar(ult); };
-    pedir = alDeslizar(sec, function (p) { ult = p; dibujar(p); }, function () {
-      foto.onload = pintar; foto.src = 'assets/kia/despiece.webp?v=3';
-      if (sinMov) { fin.onload = pintar; fin.src = 'assets/kia/armado.webp?v=3'; } else video.cargar();
-    });
-    window.ACS_ANA = pintar;
+    function quieto_final() { caja.classList.remove('video'); foto.src = 'assets/kia/armado.webp?v=4'; }
+    function armar() {
+      if (sinMov) { quieto_final(); return; }
+      try { v.currentTime = 1.2; } catch (e) {}
+      var p = v.play(); if (p) p.catch(function () { if (activa === 5) quieto_final(); });
+    }
+    function desarmar() { v.pause(); caja.classList.remove('video'); if (foto.getAttribute('src').indexOf('armado') > -1) foto.src = 'assets/kia/despiece.webp?v=4'; }
+    function ver() {
+      pend = false;
+      var r = sec.getBoundingClientRect(), t = r.height - innerHeight, p = Math.max(0, Math.min(1, -r.top / t));
+      var e = p >= .7 ? 5 : Math.min(4, Math.floor(p / .7 * 5));
+      $('#ana-barra').style.transform = 'scaleX(' + p + ')';
+      if (e === activa) return;
+      var antes = activa; activa = e; encuadrar(e); foco.classList.toggle('on', e < 5 && !sinMov);
+      if (e === 5) armar(); else if (antes === 5) desarmar();
+      etapas.forEach(function (el, k) { el.classList.toggle('on', k === e); el.inert = k !== e; });
+    }
+    function pedir() { if (!pend) { pend = true; requestAnimationFrame(ver); } }
+    v.addEventListener('playing', function () { if (activa === 5) caja.classList.add('video'); });
+    new IntersectionObserver(function (es, io) {
+      if (!es[0].isIntersecting) return; io.disconnect();
+      if (!sinMov && !v.getAttribute('src')) { v.muted = true; v.preload = 'auto'; v.src = 'assets/kia/armado.mp4?v=4'; if (activa === 5) armar(); }
+    }, { rootMargin: '150% 0px' }).observe(sec);
+    addEventListener('scroll', pedir, { passive: true });
+    addEventListener('resize', function () { encuadrar(activa); });
+    ver();
   }
   var GRUPOS = { Motor: ['Filtros de aceite', 'Bujías'], Frenos: ['Pastillas', 'Líquidos'], 'Suspensión': ['Amortiguadores', 'Bandejas'], Escape: ['Silenciadores'], Ruedas: ['Neumáticos'] };
   function pintarEtapas() {
@@ -121,13 +79,12 @@
   }
 
   function initAceite() {
-    var sec = $('#aceite'), cv = $('#ace-lienzo'), movil = matchMedia('(max-width:860px)').matches, ult = 0;
-    var seq = cuadros('assets/kia/' + (movil ? 'om' : 'o') + '/', 96, function () { dibujar(ult); });
-    function dibujar(p) {
-      var q = seq.en(sinMov ? 1 : p); if (!q) return; var g = lienzoDe(cv), W = cv.width, H = cv.height, e = Math.max(W / q.naturalWidth, H / q.naturalHeight);
-      g.drawImage(q, (W - q.naturalWidth * e) / 2, (H - q.naturalHeight * e) / 2, q.naturalWidth * e, q.naturalHeight * e);
-    }
-    alDeslizar(sec, function (p) { ult = p; dibujar(p); }, function () { seq.cargar(); });
+    var v = $('#ace-video');
+    if (!sinMov) new IntersectionObserver(function (es) {
+      var x = es[es.length - 1];
+      if (x.intersectionRatio >= .35) { if (!v.getAttribute('src')) { v.muted = true; v.src = 'assets/kia/aceite.mp4?v=4'; } if (!v.ended) { var p = v.play(); if (p) p.catch(function () {}); } }
+      else if (!x.isIntersecting && v.getAttribute('src')) { v.pause(); try { v.currentTime = 0; } catch (e) {} }
+    }, { threshold: [0, .35] }).observe(v);
     $('#ver-aceites').addEventListener('click', function () { buscar('', 'automotriz'); E.grupo = 'Lubricantes'; pintarCatalogo(); });
   }
 
