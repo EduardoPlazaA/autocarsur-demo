@@ -235,7 +235,7 @@
     var f = $('#form-agenda'), fe = $('#agenda-fecha'), caja = $('#agenda-horas'), m = $('#agenda-msg'), hora = '', hoy = new Date(), max = new Date(); max.setDate(max.getDate() + 30); fe.min = iso(hoy); fe.max = iso(max);
     function nota(t) { caja.innerHTML = '<p>' + t + '</p>'; }
     fe.addEventListener('change', function () {
-      hora = ''; var v = fe.value; if (!v) return; if (new Date(v + 'T12:00:00').getDay() === 0) return nota('Los domingos el taller está cerrado. Elige otro día.'); nota('Buscando horas…');
+      hora = ''; var v = fe.value; if (!v) return; if (new Date(v + 'T12:00:00').getDay() === 0) return nota('Los domingos el taller está cerrado. Elige otro día.'); if (FERIADOS.indexOf(v) > -1) return nota('Ese día es feriado. Elige otro día o pregúntanos por WhatsApp.'); nota('Buscando horas…');
       (DEMO ? Promise.resolve(horasDemo(v)) : apiGet('horas', { fecha: v })).then(function (r) { if (fe.value !== v) return; var n = new Date(), ah = String(n.getHours()).padStart(2, '0') + ':' + String(n.getMinutes()).padStart(2, '0'), hs = (r.horas || []).filter(function (h) { return v !== iso(n) || h.hora > ah; });
         if (!hs.length) return nota('No quedan horas ese día. Prueba con el siguiente.'); caja.innerHTML = hs.map(function (h) { return '<button type="button" class="hora" role="radio" aria-checked="false" data-hora="' + esc(h.hora) + '"' + (h.libre ? '' : ' disabled') + '>' + esc(h.hora) + '</button>'; }).join(''); }).catch(function () { nota('No pudimos ver las horas. Escríbenos por WhatsApp.'); });
     });
@@ -252,15 +252,20 @@
   }
 
   /* ───────── locales ───────── */
+  // Feriados nacionales 2027: hoja Feriados de la app, cotejada con el calendario publicado. Agregar 2028 antes de diciembre de 2027.
+  var FERIADOS = ['2027-01-01', '2027-03-26', '2027-03-27', '2027-05-01', '2027-05-21', '2027-06-21', '2027-06-28', '2027-07-16', '2027-08-15', '2027-09-17', '2027-09-18', '2027-09-19', '2027-10-11', '2027-10-31', '2027-11-01', '2027-12-08', '2027-12-25'];
   function initLocales() {
     // horario por local: [lunes a viernes, sábado, domingo]; hora de Chile. No contempla feriados.
     var HORARIO = { vp: [['09:00', '19:30'], ['10:00', '18:30'], ['10:30', '17:00']], gm: [['09:30', '19:30'], ['10:00', '18:30'], null] };
     function estado() {
       var p = new Intl.DateTimeFormat('en-GB', { timeZone: 'America/Santiago', weekday: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(new Date()), g = function (t) { return p.filter(function (x) { return x.type === t; })[0].value; };
+      var hoy = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Santiago' }).format(new Date()), feriado = FERIADOS.indexOf(hoy) > -1;
       var dia = g('weekday'), h = g('hour') + ':' + g('minute'), k = dia === 'Sat' ? 1 : dia === 'Sun' ? 2 : 0;
       $$('[data-local]').forEach(function (el) {
         var t = HORARIO[el.getAttribute('data-local')][k], ab = !!t && h >= t[0] && h < t[1];
         el.textContent = ab ? 'Abierto ahora, hasta las ' + t[1] : t && h < t[0] ? 'Cerrado ahora, abre a las ' + t[0] : 'Cerrado ahora'; el.classList.toggle('cerrado', !ab); el.hidden = false;
+        // en feriado no se promete nada según el horario normal
+        if (feriado) { el.textContent = 'Hoy es feriado: revisa nuestras redes'; el.classList.add('cerrado'); }
       });
     }
     estado(); setInterval(estado, 60000);
