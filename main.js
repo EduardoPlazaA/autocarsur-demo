@@ -17,7 +17,7 @@
   /* ───────── portada: video de lluvia ───────── */
   var ahorro = !!(navigator.connection && navigator.connection.saveData), sinMov = quieto || ahorro;
   function initPortada() {
-    var v = $('#video'); if (sinMov) return;
+    var v = $('#video'); if (!v || sinMov) return;
     v.muted = true; v.src = 'assets/kia/lluvia.mp4?v=6';
     new IntersectionObserver(function (es) { if (es[es.length - 1].isIntersecting) { var p = v.play(); if (p) p.catch(function () {}); } else v.pause(); }).observe(v);
   }
@@ -120,7 +120,7 @@
     $('#cuenta').textContent = l.length ? v.length + ' de ' + l.length + ' productos' : ''; $('#ver-mas').hidden = v.length >= l.length;
   }
   function pintarCatalogo() { $$('[data-linea]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-linea') === E.linea)); }); pintarGrupos(); pintarHoja(); }
-  function buscar(t, linea) { E.texto = (t || '').trim(); E.linea = linea || ''; E.grupo = ''; E.mostrar = PASO; $('#buscar').value = E.texto; pintarCatalogo(); ir('#catalogo'); }
+  function buscar(t, linea) { E.texto = (t || '').trim(); E.linea = linea || document.documentElement.getAttribute('data-linea-mundo') || ''; E.grupo = ''; E.mostrar = PASO; $('#buscar').value = E.texto; pintarCatalogo(); ir('#catalogo'); }
   function initCatalogo() {
     var t; $('#buscar').addEventListener('input', function (e) { clearTimeout(t); t = setTimeout(function () { E.texto = e.target.value.trim(); E.mostrar = PASO; pintarHoja(); }, 140); });
     $('.lineas').addEventListener('click', function (e) { var b = e.target.closest('[data-linea]'); if (!b) return; E.linea = b.getAttribute('data-linea'); E.grupo = ''; E.mostrar = PASO; pintarCatalogo(); });
