@@ -10,7 +10,7 @@
 <link rel="icon" href="assets/autocarsur-logo.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="assets/logo-1024.png">
 <link rel="preload" href="assets/fuentes/archivo-expandida.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="estilos.css?v=k8">
+<link rel="stylesheet" href="estilos.css?v=k10">
 </head>
 <body>
 <a class="salto" href="#catalogo">Saltar al catálogo</a>
@@ -125,11 +125,13 @@
 </section>
 
 <section class="locales" id="locales" aria-labelledby="loc-t">
-  <div class="locales__cab"><h2 id="loc-t">Dos locales, los dos en Alerce.</h2><p><b data-abierto>Lunes a sábado</b> <span data-abierto-sub>de 09:30 a 19:30</span></p></div>
+  <div class="locales__cab"><h2 id="loc-t">Dos locales, los dos en Alerce.</h2><p>Cada local tiene su propio horario.</p></div>
   <div class="letreros">
     <article class="letrero"><div class="letrero__placa"><h3>Violeta Parra</h3><p>Av. Violeta Parra 5191, Local 22</p><p class="letrero__que">Ferretería y Repuestos</p>
+      <p class="letrero__ahora" data-local="vp" hidden></p><dl class="letrero__hor"><div><dt>Lunes a viernes</dt><dd>09:00 a 19:30</dd></div><div><dt>Sábado</dt><dd>10:00 a 18:30</dd></div><div><dt>Domingo</dt><dd>10:30 a 17:00</dd></div></dl>
       <div><a class="bt bt--blanco" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&amp;destination=Av.+Violeta+Parra+5191,+Alerce,+Puerto+Montt">Cómo llegar</a><button class="bt bt--borde" type="button" data-ver-mapa="Av. Violeta Parra 5191, Alerce, Puerto Montt">Ver mapa</button></div></div><div class="letrero__mapa" hidden></div></article>
     <article class="letrero letrero--2"><div class="letrero__placa"><h3>Gabriela Mistral</h3><p>Av. Gabriela Mistral 957</p><p class="letrero__que">Repuestos, Taller y Carwash</p>
+      <p class="letrero__ahora" data-local="gm" hidden></p><dl class="letrero__hor"><div><dt>Lunes a viernes</dt><dd>09:30 a 19:30</dd></div><div><dt>Sábado</dt><dd>10:00 a 18:30</dd></div><div><dt>Domingo</dt><dd>Cerrado</dd></div></dl>
       <div><a class="bt bt--blanco" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&amp;destination=Av.+Gabriela+Mistral+957,+Alerce,+Puerto+Montt">Cómo llegar</a><button class="bt bt--borde" type="button" data-ver-mapa="Av. Gabriela Mistral 957, Alerce, Puerto Montt">Ver mapa</button></div></div><div class="letrero__mapa" hidden></div></article>
   </div>
   <div class="dudas"><h3>Antes de venir</h3><div>
@@ -142,7 +144,7 @@
 
 <footer class="pie">
   <p class="pie__marca" aria-hidden="true">AutoCarSur</p>
-  <div class="pie__fila"><p><a href="https://wa.me/56959218954" target="_blank" rel="noopener">WhatsApp +56 9 5921 8954</a><br>Lunes a sábado, 09:30 a 19:30</p><p>Your Auto Partner<br>Alerce, Puerto Montt</p>
+  <div class="pie__fila"><p><a href="https://wa.me/56959218954" target="_blank" rel="noopener">WhatsApp +56 9 5921 8954</a><br>Violeta Parra: todos los días<br>Gabriela Mistral: lunes a sábado<br><a href="#locales">Ver horarios</a></p><p>Your Auto Partner<br>Alerce, Puerto Montt</p>
   <p class="pie__leg">© 2026 AutoCarSur. Precios con IVA, sujetos a stock. Fotos de productos referenciales. Imágenes del auto, el aceite y la lluvia generadas con IA; son referenciales.</p></div>
 </footer>
 
@@ -170,6 +172,6 @@
 <script defer src="config.js?v=1"></script>
 <script defer src="assets/datos-demo.js?v=k4"></script>
 <script defer src="iconos-productos.js?v=1"></script>
-<script defer src="main.js?v=k9"></script>
+<script defer src="main.js?v=k10"></script>
 </body>
 </html>

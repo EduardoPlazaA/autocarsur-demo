@@ -230,7 +230,7 @@
 
   /* ───────── agenda ───────── */
   function iso(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
-  function horasDemo(f) { var s = Number(f.replace(/-/g, '')) % 7; return { horas: ['09:30', '10:30', '11:30', '12:30', '15:00', '16:00', '17:00', '18:00'].map(function (h, i) { return { hora: h, libre: (i + s) % 3 !== 0 }; }) }; }
+  function horasDemo(f) { var s = Number(f.replace(/-/g, '')) % 7; return { horas: ['09:30', '10:30', '11:30', '12:30', '15:00', '16:00', '17:00', '18:00'].filter(function (h) { return new Date(f + 'T12:00:00').getDay() !== 6 || h >= '10:00'; }).map(function (h, i) { return { hora: h, libre: (i + s) % 3 !== 0 }; }) }; }
   function initAgenda() {
     var f = $('#form-agenda'), fe = $('#agenda-fecha'), caja = $('#agenda-horas'), m = $('#agenda-msg'), hora = '', hoy = new Date(), max = new Date(); max.setDate(max.getDate() + 30); fe.min = iso(hoy); fe.max = iso(max);
     function nota(t) { caja.innerHTML = '<p>' + t + '</p>'; }
@@ -253,9 +253,17 @@
 
   /* ───────── locales ───────── */
   function initLocales() {
-    var p = new Intl.DateTimeFormat('en-GB', { timeZone: 'America/Santiago', weekday: 'short', hour: '2-digit', minute: '2-digit', hour12: false }).formatToParts(new Date()), g = function (t) { return p.filter(function (x) { return x.type === t; })[0].value; };
-    var dia = g('weekday'), h = g('hour') + ':' + g('minute'), ab = dia !== 'Sun' && h >= '09:30' && h < '19:30', b = $('[data-abierto]');
-    b.textContent = ab ? 'Abierto ahora,' : 'Cerrado ahora.'; b.classList.toggle('cerrado', !ab); $('[data-abierto-sub]').textContent = ab ? 'hasta las 19:30. Atendemos de lunes a sábado desde las 09:30.' : 'Atendemos de lunes a sábado, de 09:30 a 19:30.';
+    // horario por local: [lunes a viernes, sábado, domingo]; hora de Chile. No contempla feriados.
+    var HORARIO = { vp: [['09:00', '19:30'], ['10:00', '18:30'], ['10:30', '17:00']], gm: [['09:30', '19:30'], ['10:00', '18:30'], null] };
+    function estado() {
+      var p = new Intl.DateTimeFormat('en-GB', { timeZone: 'America/Santiago', weekday: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(new Date()), g = function (t) { return p.filter(function (x) { return x.type === t; })[0].value; };
+      var dia = g('weekday'), h = g('hour') + ':' + g('minute'), k = dia === 'Sat' ? 1 : dia === 'Sun' ? 2 : 0;
+      $$('[data-local]').forEach(function (el) {
+        var t = HORARIO[el.getAttribute('data-local')][k], ab = !!t && h >= t[0] && h < t[1];
+        el.textContent = ab ? 'Abierto ahora, hasta las ' + t[1] : t && h < t[0] ? 'Cerrado ahora, abre a las ' + t[0] : 'Cerrado ahora'; el.classList.toggle('cerrado', !ab); el.hidden = false;
+      });
+    }
+    estado(); setInterval(estado, 60000);
     $$('[data-ver-mapa]').forEach(function (x) { x.onclick = function () { var c = $('.letrero__mapa', x.closest('.letrero')), d = x.getAttribute('data-ver-mapa'); if (!c.firstChild) c.innerHTML = '<iframe loading="lazy" referrerpolicy="no-referrer-when-downgrade" title="Mapa de ' + esc(d) + '" src="https://www.google.com/maps?q=' + encodeURIComponent(d) + '&output=embed"></iframe>'; c.hidden = !c.hidden; x.textContent = c.hidden ? 'Ver mapa' : 'Ocultar mapa'; }; });
   }
 
