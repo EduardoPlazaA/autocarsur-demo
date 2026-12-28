@@ -25,7 +25,8 @@
 .mundos a[aria-current]{background:var(--rojo)}
 
 [data-mundo=ferreteria] main{display:flex;flex-direction:column}
-[data-mundo=ferreteria] .ferin{display:grid;order:-3;gap:28px;align-content:start;min-height:100svh;padding:112px var(--pad) 50px;background:var(--negro)}
+[data-mundo=ferreteria] .ferin{display:block;order:-3;height:calc(100svh + 200vh);background:var(--negro)}
+.ferin__fijo{position:sticky;top:0;height:100vh;height:100svh;display:grid;gap:22px;align-content:start;grid-template-columns:minmax(0,1fr);padding:104px var(--pad) 18px}
 [data-mundo=ferreteria] .muro{order:-2}
 [data-mundo=ferreteria] .meson{order:-1}
 [data-mundo=ferreteria] .letreros{grid-template-columns:minmax(0,640px);justify-content:center}
@@ -39,7 +40,7 @@
   .vidrio{background:#08080a}
   [data-mundo=puerta] .puerta{grid-template-columns:1fr;grid-template-rows:1fr 1fr}
   .puerta__txt{gap:6px}.puerta__txt b{padding:9px 20px}
-  [data-mundo=ferreteria] .ferin{min-height:0;padding-top:92px}
+  .ferin__fijo{padding:84px 20px 12px;gap:14px}
   .ferin__txt{grid-template-columns:1fr}.ferin h1{grid-row:auto}
   .cab{gap:10px}.cab__marca span{display:none}
   [data-mundo=puerta] .cab__marca span{display:inline}
@@ -56,23 +57,30 @@
 }
 
 /* tablero de taller: cada herramienta llega a su gancho */
-.tabla{position:relative;width:min(100%,max(640px,calc((100svh - 330px)*16/9)));aspect-ratio:16/9;justify-self:center;border-radius:14px;background:#b7201b url(assets/tablero/tablero.webp) center/cover;overflow:hidden}
-.tb{position:absolute;left:var(--x);top:var(--y);width:var(--w);padding:0;border:0;background:none;opacity:0}
+.tabla{position:relative;width:min(100%,max(560px,calc((100svh - 340px)*16/9)));aspect-ratio:16/9;justify-self:center;border-radius:14px;background:#b7201b url(assets/tablero/tablero.webp) center/cover;overflow:hidden}
+.tb{position:absolute;left:var(--x);top:var(--y);width:var(--w);padding:0;border:0;background:none;opacity:0;visibility:hidden;transform:translate(var(--dx),-30vh) rotate(var(--g)) scale(1.5);will-change:transform;
+  transition:transform .7s cubic-bezier(.4,0,.6,1),opacity .35s .3s,visibility 0s .7s}
+.tb.puesta{opacity:1;visibility:visible;transform:none;transition:transform .85s cubic-bezier(.22,1.2,.36,1),opacity .25s}
 .tb img{width:100%;height:auto;filter:drop-shadow(10px 14px 8px rgba(40,0,0,.5));transition:transform .25s var(--sal)}
 .tb:hover img,.tb:focus-visible img{transform:translateY(-6px) scale(1.04)}
-.colgado .tb{animation:llegar 1s cubic-bezier(.22,1.25,.36,1) calc(var(--i)*.22s + .2s) both}
-.tb:nth-child(odd){--dx:-45vw;--g:-55deg}.tb:nth-child(even){--dx:45vw;--g:50deg}
-@keyframes llegar{0%{opacity:0;transform:translate(var(--dx),-30vh) rotate(var(--g)) scale(1.5)}25%{opacity:1}100%{opacity:1;transform:none}}
 @media(max-width:700px){
   .tabla{width:100%;aspect-ratio:4/5}
   .tb{width:auto}.tb img{width:auto;height:100%}
   .tb--martillo{left:5%;top:5%;height:48%}.tb--llave{left:45%;top:8%;height:38%}.tb--alicate{left:68%;top:7%;height:36%}
   .tb--destornillador{left:74%;top:53%;height:38%}.tb--huincha{left:8%;top:68%;height:21%}.tb--candado{left:44%;top:66%;height:20%}
 }
-@media(prefers-reduced-motion:reduce){.tb{opacity:1}.colgado .tb{animation:none}}
 @media(max-width:700px){
   [data-mundo=puerta] .puerta{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) minmax(0,1fr)}
   .puerta__lado{padding:14px 20px 18px;gap:8px}.puerta__lado--autos{padding-top:62px}
   .puerta__txt strong{font-size:min(2rem,4.6vh)}.puerta__txt strong br{display:none}.puerta__txt em{font-size:.95rem}
 }
 @media(min-width:701px) and (max-height:620px){.puerta__lado{padding-top:145px;padding-bottom:28px;gap:10px}.puerta__txt em{display:none}}
+.tb:nth-child(odd){--dx:-45vw;--g:-55deg}.tb:nth-child(even){--dx:45vw;--g:50deg}
+.ferin__pie{display:flex;justify-content:space-between;gap:16px;margin:0;font-size:.95rem;font-weight:500}
+@media(max-width:700px){
+  .tabla{width:min(100%,max(230px,calc((100svh - 385px)*4/5)))}
+  .ferin__pie{font-size:.82rem}
+}
+@media(max-height:720px){.ferin__txt p{display:none}.ferin__fijo{padding-top:84px}}
+@media(prefers-reduced-motion:reduce){[data-mundo=ferreteria] .ferin{height:auto}.ferin__fijo{position:static;height:auto;min-height:100svh}.tb{transition:none!important}}
+@media(max-width:700px) and (max-height:600px){.tabla{width:min(100%,max(160px,calc((100svh - 330px)*4/5)))}}
