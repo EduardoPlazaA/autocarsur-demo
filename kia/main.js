@@ -190,6 +190,9 @@
     var l = items(), tot = 0, u = 0;
     $('#cot-items').innerHTML = l.map(function (i) { var s = i.p.precio * i.n, c = esc(i.p.codigo); tot += s; u += i.n; return '<li><b>' + esc(i.p.nombre) + '</b><span>' + plata(s) + '</span><div class="cant"><button type="button" data-c="' + c + '" data-n="-1" aria-label="Quitar uno">−</button><span>' + i.n + '</span><button type="button" data-c="' + c + '" data-n="1" aria-label="Agregar uno">+</button><button type="button" class="q" data-c="' + c + '" data-n="-9999">Quitar</button></div></li>'; }).join('');
     $('[data-cot-n]').textContent = u; var hay = l.length > 0, neto = Math.round(tot / 1.19); $('#cot-vacio').hidden = hay; $('#cot-totales').hidden = !hay; $('#form-cot').hidden = !hay || !$('#cot-listo').hidden;
+    // la ferretería se vende y se retira solo en Violeta Parra
+    var fer = l.some(function (i) { return i.p.linea === 'ferreteria'; }), sel = $('#form-cot').local;
+    sel.options[1].disabled = fer; if (fer) sel.selectedIndex = 0; $('#cot-ferre').hidden = !fer;
     $('[data-neto]').textContent = plata(neto); $('[data-iva]').textContent = plata(tot - neto); $('[data-total]').textContent = plata(tot);
   }
   function validar(f) { var ok = true, primero; $$('[required]', f).forEach(function (el) { var v = el.value.trim(), b = el.type === 'tel' ? v.replace(/\D/g, '').length >= 8 : !!v; el.setAttribute('aria-invalid', String(!b)); if (!b) { ok = false; primero = primero || el; } }); if (primero) primero.focus(); return ok; }

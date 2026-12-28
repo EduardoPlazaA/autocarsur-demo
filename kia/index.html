@@ -93,7 +93,7 @@
 </section>
 
 <section class="muro" id="ferreteria" aria-labelledby="fer-t">
-  <div class="muro__cab"><h2 id="fer-t">La ferretería cuelga al lado.</h2><p>Herramientas, fijaciones, electricidad y gasfitería en el mismo viaje. Descuelga una y queda en tu cotización.</p></div>
+  <div class="muro__cab"><h2 id="fer-t">La ferretería cuelga al lado.</h2><p>Herramientas, fijaciones, electricidad y gasfitería, en nuestro local de Violeta Parra. Descuelga una y queda en tu cotización.</p></div>
   <div class="muro__panel" id="muro"></div>
   <button type="button" class="bt bt--negro" data-ir-linea="ferreteria">Ver toda la ferretería</button>
 </section>
@@ -157,6 +157,7 @@
     <label>Nombre<input name="nombre" autocomplete="name" required maxlength="60"></label>
     <label>WhatsApp<input name="telefono" type="tel" autocomplete="tel" required maxlength="16" placeholder="+56 9"></label>
     <label class="w2">Retiro en<select name="local"><option>Violeta Parra</option><option>Gabriela Mistral</option></select></label>
+    <p class="w2" id="cot-ferre" hidden>Tu cotización tiene ferretería, que se retira solo en Violeta Parra.</p>
     <label class="trampa" aria-hidden="true">No llenar<input name="web" tabindex="-1" autocomplete="off"></label>
     <button class="bt bt--rojo w2" type="submit">Generar cotización</button>
   </form>
@@ -169,6 +170,6 @@
 <script defer src="config.js?v=1"></script>
 <script defer src="assets/datos-demo.js?v=k4"></script>
 <script defer src="iconos-productos.js?v=1"></script>
-<script defer src="main.js?v=k7"></script>
+<script defer src="main.js?v=k9"></script>
 </body>
 </html>
