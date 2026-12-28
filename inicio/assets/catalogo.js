@@ -343,6 +343,27 @@ window.ACS_CATALOGO = {
    "grupo": "Cerrajería",
    "subgrupo": "Candados",
    "linea": "ferreteria"
+  },
+  {
+   "codigo": "FL0251",
+   "nombre": "Llave ajustable 6\"",
+   "grupo": "Herramientas manuales",
+   "subgrupo": "Llaves",
+   "linea": "ferreteria"
+  },
+  {
+   "codigo": "FL0979",
+   "nombre": "Llave ajustable 8\"",
+   "grupo": "Herramientas manuales",
+   "subgrupo": "Llaves",
+   "linea": "ferreteria"
+  },
+  {
+   "codigo": "FL0253",
+   "nombre": "Llave ajustable 12\"",
+   "grupo": "Herramientas manuales",
+   "subgrupo": "Llaves",
+   "linea": "ferreteria"
   }
  ],
  "masVendidos": {
