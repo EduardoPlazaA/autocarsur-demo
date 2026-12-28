@@ -82,7 +82,7 @@
     var v = $('#ace-video');
     if (!sinMov) new IntersectionObserver(function (es) {
       var x = es[es.length - 1];
-      if (x.intersectionRatio >= .35) { if (!v.getAttribute('src')) { v.muted = true; v.src = 'assets/kia/aceite.mp4?v=4'; } if (!v.ended) { var p = v.play(); if (p) p.catch(function () {}); } }
+      if (x.intersectionRatio >= .35) { if (!v.getAttribute('src')) { v.muted = true; v.src = 'assets/kia/aceite.mp4?v=7'; } if (!v.ended) { var p = v.play(); if (p) p.catch(function () {}); } }
       else if (!x.isIntersecting && v.getAttribute('src')) { v.pause(); try { v.currentTime = 0; } catch (e) {} }
     }, { threshold: [0, .35] }).observe(v);
     $('#ver-aceites').addEventListener('click', function () { buscar('', 'automotriz'); E.grupo = 'Lubricantes'; pintarCatalogo(); });
