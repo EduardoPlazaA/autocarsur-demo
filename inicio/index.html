@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="es-CL">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>AutoCarSur · Repuestos, ferretería y taller en Alerce, Puerto Montt</title>
+<meta name="description" content="Repuestos automotrices, lubricantes, ferretería y taller en Alerce, Puerto Montt. Arma tu lista, consulta precio por WhatsApp y retira en el local.">
+<meta name="robots" content="noindex, nofollow">
+<script>(function(){var v=new URLSearchParams(location.search).get("ver"),m=v==="ferreteria"?"ferreteria":(v==="repuestos"||location.hash?"autos":"puerta"),d=document.documentElement;d.setAttribute("data-mundo",m);if(m!=="puerta")d.setAttribute("data-linea-mundo",m==="autos"?"automotriz":"ferreteria");})();</script>
+<meta name="theme-color" content="#0B0B0C">
+<link rel="icon" href="assets/autocarsur-logo.svg?v=2" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/logo-1024.png?v=2">
+<link rel="preload" href="assets/fuentes/archivo-expandida.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="estilos.css?v=k10">
+<link rel="stylesheet" href="puerta.css?v=1">
+</head>
+<body>
+<a class="salto" href="#catalogo">Saltar al catálogo</a>
+
+<header class="cab" id="cab">
+  <a class="cab__marca" href="./" aria-label="AutoCarSur, elegir repuestos o ferretería"><img src="assets/autocarsur-logo.svg?v=2" alt="" width="44" height="44"><span>AutoCarSur</span></a>
+  <nav class="cab__nav" aria-label="Principal">
+    <a href="#anatomia" data-solo="autos">Tu auto</a><a href="#tablero" data-solo="autos">Luces del tablero</a><a href="#catalogo">Catálogo</a><a href="#ferreteria" data-solo="ferreteria">Herramientas</a><a href="#taller" data-solo="autos">Taller</a><a href="#locales">Locales</a>
+  </nav>
+  <div class="mundos" role="navigation" aria-label="Sección"><a href="?ver=repuestos" data-va="autos">Repuestos</a><a href="?ver=ferreteria" data-va="ferreteria">Ferretería</a></div>
+  <button class="cab__cot" type="button" data-abrir-cot>Cotización <b data-cot-n>0</b></button>
+  <details class="cab__menu"><summary aria-label="Menú"><i></i><i></i></summary>
+    <nav aria-label="Menú"><a href="#anatomia" data-solo="autos">Tu auto</a><a href="#tablero" data-solo="autos">Luces del tablero</a><a href="#catalogo">Catálogo</a><a href="#ferreteria" data-solo="ferreteria">Herramientas</a><a href="#taller" data-solo="autos">Taller</a><a href="#locales">Locales</a></nav>
+  </details>
+</header>
+
+<main>
+<section class="puerta" id="puerta" aria-labelledby="pu-t">
+  <h1 id="pu-t">¿Qué andas buscando?</h1>
+  <a class="puerta__lado puerta__lado--autos" href="?ver=repuestos"><img src="assets/kia/lluvia.webp?v=6" alt=""><span class="puerta__txt"><strong>Repuestos<br>de auto</strong><em>Repuestos, lubricantes y taller</em><b>Entrar</b></span></a>
+  <a class="puerta__lado puerta__lado--ferre" href="?ver=ferreteria"><span class="puerta__tools" aria-hidden="true"><img src="assets/productos/taladro.jpg" alt="" width="400" height="400"><img src="assets/productos/martillo.jpg" alt="" width="400" height="400"><img src="assets/productos/alicate.jpg" alt="" width="400" height="400"><img src="assets/productos/huincha.jpg" alt="" width="400" height="400"></span><span class="puerta__txt"><strong>Ferretería</strong><em>Herramientas en Violeta Parra</em><b>Entrar</b></span></a>
+</section>
+
+<section class="ferin" id="fer-inicio" aria-labelledby="fi-t">
+  <div class="ferin__txt">
+    <h1 id="fi-t">La ferretería de Violeta Parra.</h1>
+    <p>Herramientas, fijaciones, electricidad y gasfitería. Consulta aquí y retira en el local.</p>
+    <form class="busca" id="busca-ferre" role="search"><label class="sr" for="q-ferre">Buscar en ferretería</label><input id="q-ferre" type="search" placeholder="Martillo, silicona, candado…" autocomplete="off"><button type="submit">Buscar</button></form>
+  </div>
+  <div class="ferin__tools" aria-hidden="true"><img src="assets/productos/taladro.jpg" alt="" width="400" height="400"><img src="assets/productos/martillo.jpg" alt="" width="400" height="400"><img src="assets/productos/alicate.jpg" alt="" width="400" height="400"><img src="assets/productos/huincha.jpg" alt="" width="400" height="400"></div>
+</section>
+
+<section class="vidrio" id="inicio" aria-labelledby="titular">
+  <video class="vidrio__video" id="video" muted loop playsinline preload="metadata" poster="assets/kia/lluvia.webp?v=6" aria-hidden="true"></video>
+  <div class="vidrio__texto">
+    <h1 id="titular"><span>Repuestos</span> <span>para donde</span> <span>llueve de</span> <span>verdad.</span></h1>
+    <p>Repuestos, ferretería y taller en Alerce, Puerto Montt. Consulta aquí y retira en el local.</p>
+    <form class="busca" id="busca-portada" role="search">
+      <label class="sr" for="q-portada">Buscar en el catálogo</label>
+      <input id="q-portada" type="search" placeholder="Plumillas, batería, taladro…" autocomplete="off">
+      <button type="submit">Buscar</button>
+    </form>
+  </div>
+</section>
+
+<section class="ana" id="anatomia" aria-labelledby="ana-t">
+  <div class="ana__fijo">
+    <div class="ana__escena" id="ana-escena" role="img" aria-label="Un Kia Rio 5 rojo desarmado en piezas que se vuelve a armar">
+      <div class="ana__caja" id="ana-caja"><img id="ana-foto" src="assets/kia/despiece.webp?v=4" loading="lazy" alt="" width="2576" height="1449"><video id="ana-video" muted playsinline preload="none"></video></div>
+    </div>
+    <div class="ana__foco" id="ana-foco" aria-hidden="true"></div>
+    <div class="ana__cab"><h2 id="ana-t">Tu auto,<br>pieza por pieza.</h2><a class="ana__saltar" href="#catalogo">Saltar al catálogo</a></div>
+    <article class="etapa" data-etapa="0"><span class="etapa__n">Motor</span><h3>El motor respira y se lubrica</h3><p>Filtros y bujías al día evitan que el motor trabaje forzado.</p><div class="etapa__prod" data-grupos="Motor"></div></article>
+    <article class="etapa" data-etapa="1"><span class="etapa__n">Frenos</span><h3>Frenos para calle mojada</h3><p>Con lluvia se frena más largo. Revisa pastillas antes del invierno.</p><div class="etapa__prod" data-grupos="Frenos"></div></article>
+    <article class="etapa" data-etapa="2"><span class="etapa__n">Suspensión</span><h3>Lo que aguanta los hoyos</h3><p>Un amortiguador vencido alarga la frenada y gasta los neumáticos.</p><div class="etapa__prod" data-grupos="Suspensión"></div></article>
+    <article class="etapa" data-etapa="3"><span class="etapa__n">Escape</span><h3>El ruido avisa</h3><p>Un silenciador roto suena fuerte y puede meter gases a la cabina.</p><div class="etapa__prod" data-grupos="Escape"></div></article>
+    <article class="etapa" data-etapa="4"><span class="etapa__n">Ruedas</span><h3>Lo único que toca el suelo</h3><p>Mide el dibujo y la presión, también de la de repuesto.</p><div class="etapa__prod" data-grupos="Ruedas"></div></article>
+    <article class="etapa etapa--fin" data-etapa="5"><h3>Armado y listo para salir.</h3><p>Si prefieres que lo haga el mecánico, reserva tu hora en Gabriela Mistral.</p><a class="bt bt--rojo" href="#taller">Agendar taller</a></article>
+    <p class="ana__nota">Imagen generada con IA. Confirma que el repuesto calce con tu auto.</p>
+    <div class="ana__barra" aria-hidden="true"><i id="ana-barra"></i></div>
+  </div>
+</section>
+
+<section class="aceite" id="aceite" aria-labelledby="ace-t">
+  <div class="aceite__fijo">
+    <video id="ace-video" muted playsinline preload="none" poster="assets/kia/aceite.webp?v=7" aria-hidden="true"></video>
+    <div class="aceite__txt"><h2 id="ace-t">Aceite, filtros<br>y lo que sigue.</h2><button class="bt bt--blanco" type="button" id="ver-aceites">Ver lubricantes</button></div>
+  </div>
+</section>
+
+<section class="meson" id="catalogo" aria-labelledby="cat-t">
+  <div class="meson__cab"><h2 id="cat-t">El mesón, <br>sin hacer la fila.</h2>
+    <div><p>Una muestra de lo que trabajamos. Agrega lo que necesitas y pregúntanos precio y disponibilidad por WhatsApp.</p></div></div>
+  <div class="filtros">
+    <div class="filtros__fila">
+      <label class="filtros__q"><span class="sr">Buscar producto</span><input type="search" id="buscar" placeholder="Nombre, código o vehículo" autocomplete="off"></label>
+      <div class="lineas" role="group" aria-label="Línea"><button type="button" data-linea="" aria-pressed="true">Todo</button><button type="button" data-linea="automotriz" aria-pressed="false">Automotriz</button><button type="button" data-linea="ferreteria" aria-pressed="false">Ferretería</button></div>
+    </div>
+    <div class="grupos" id="grupos" role="group" aria-label="Categoría"></div>
+  </div>
+  <div class="hoja" id="hoja"><noscript><p>Activa JavaScript para ver el catálogo, o escríbenos por WhatsApp al +56 9 5921 8954.</p></noscript></div>
+  <div class="meson__pie"><p id="cuenta" role="status"></p><button type="button" class="bt bt--linea" id="ver-mas" hidden>Ver más</button></div>
+</section>
+
+<section class="tablero" id="tablero" aria-labelledby="tab-t">
+  <div class="tablero__cab"><h2 id="tab-t">¿Qué luz se te prendió?</h2><p>Tócala en el tablero. Te decimos qué significa, si puedes seguir manejando y qué repuesto suele ser.</p></div>
+  <div class="tablero__cuerpo">
+    <div class="dial" id="dial">
+      <svg class="dial__esc" viewBox="0 0 600 600" aria-hidden="true"><g id="dial-marcas"></g><g class="dial__aguja" id="aguja"><path d="M296 178 L298.6 62 L301.4 62 L304 178 Z"/></g></svg>
+      <div class="dial__centro" aria-hidden="true"><span id="dial-nivel"></span></div>
+    </div>
+    <div class="lectura" id="lectura" aria-live="polite"></div>
+  </div>
+</section>
+
+<section class="muro" id="ferreteria" aria-labelledby="fer-t">
+  <div class="muro__cab"><h2 id="fer-t">La ferretería cuelga al lado.</h2><p>Herramientas, fijaciones, electricidad y gasfitería, en nuestro local de Violeta Parra. Descuelga una y queda en tu cotización.</p></div>
+  <div class="muro__panel" id="muro"></div>
+  <button type="button" class="bt bt--negro" data-ir-linea="ferreteria">Ver toda la ferretería</button>
+</section>
+
+<section class="taller" id="taller" aria-labelledby="tal-t">
+  <div class="taller__cab"><h2 id="tal-t">¿Cuántos kilómetros lleva?</h2><p>Mueve el odómetro y mira qué le va tocando. Es una pauta general: el manual de tu auto manda.</p></div>
+  <div class="odo">
+    <div class="odo__num" id="odo" aria-hidden="true"></div>
+    <label class="odo__barra"><span class="sr">Kilometraje</span><input type="range" id="km" min="5000" max="200000" step="1000" value="38000"></label>
+  </div>
+  <ul class="pauta" id="pauta"></ul>
+  <div class="reserva">
+    <div class="reserva__txt"><h3>Trae el auto a Gabriela Mistral</h3><p>Elige servicio, día y horario preferido. La hora queda tomada cuando te la confirmamos por WhatsApp; pagas cuando esté listo.</p>
+      <p class="reserva__toca" id="toca" hidden></p></div>
+    <form id="form-agenda" class="orden" novalidate>
+      <label class="w2">Servicio<select name="servicio" required><option value="">Elige un servicio</option><option>Cambio de aceite y filtros</option><option>Pastillas y discos de freno</option><option>Batería y sistema eléctrico</option><option>Mantención preventiva</option><option>Diagnóstico / otro</option></select></label>
+      <label>Marca<select name="marca" required><option value="">Marca</option><option>Toyota</option><option>Chevrolet</option><option>Hyundai</option><option>Kia</option><option>Nissan</option><option>Suzuki</option><option>Mazda</option><option>Peugeot</option><option>Mitsubishi</option><option>Ford</option><option>Chery</option><option>Great Wall</option><option>Otra</option></select></label>
+      <label>Modelo y año<input name="modelo" placeholder="Yaris 2018" required maxlength="40"></label>
+      <label>Patente (opcional)<input name="patente" placeholder="ABCD12" maxlength="8" autocapitalize="characters"></label>
+      <label>Día<input type="date" name="fecha" id="agenda-fecha" required></label>
+      <div class="horas w2" id="agenda-horas" role="radiogroup" aria-label="Horario preferido"><p>Elige un día para indicar tu horario.</p></div>
+      <label>Nombre<input name="nombre" autocomplete="name" required maxlength="60"></label>
+      <label>WhatsApp<input name="telefono" type="tel" autocomplete="tel" placeholder="+56 9" required maxlength="16"></label>
+      <label class="trampa" aria-hidden="true">No llenar<input name="web" tabindex="-1" autocomplete="off"></label>
+      <button class="bt bt--rojo w2" type="submit">Pedir hora por WhatsApp</button>
+      <p class="msg w2" id="agenda-msg" role="status"></p>
+    </form>
+  </div>
+</section>
+
+<section class="locales" id="locales" aria-labelledby="loc-t">
+  <div class="locales__cab"><h2 id="loc-t">Dos locales, los dos en Alerce.</h2><p>Cada local tiene su propio horario. En feriados cambia: si abrimos, lo avisamos en <a href="https://www.instagram.com/autocarsurltda/" target="_blank" rel="noopener">Instagram @autocarsurltda</a>.</p></div>
+  <div class="letreros">
+    <article class="letrero"><div class="letrero__placa"><h3>Violeta Parra</h3><p>Av. Violeta Parra 5191, Local 22</p><p class="letrero__que">Ferretería y Repuestos</p>
+      <p class="letrero__ahora" data-local="vp" hidden></p><dl class="letrero__hor"><div><dt>Lunes a viernes</dt><dd>09:00 a 19:30</dd></div><div><dt>Sábado</dt><dd>10:00 a 18:30</dd></div><div><dt>Domingo</dt><dd>10:30 a 17:00</dd></div></dl>
+      <div><a class="bt bt--blanco" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&amp;destination=Av.+Violeta+Parra+5191,+Alerce,+Puerto+Montt">Cómo llegar</a><button class="bt bt--borde" type="button" data-ver-mapa="Av. Violeta Parra 5191, Alerce, Puerto Montt">Ver mapa</button></div></div><div class="letrero__mapa" hidden></div></article>
+    <article class="letrero letrero--2"><div class="letrero__placa"><h3>Gabriela Mistral</h3><p>Av. Gabriela Mistral 957</p><p class="letrero__que">Repuestos, Taller y Carwash</p>
+      <p class="letrero__ahora" data-local="gm" hidden></p><dl class="letrero__hor"><div><dt>Lunes a viernes</dt><dd>09:30 a 19:30</dd></div><div><dt>Sábado</dt><dd>10:00 a 18:30</dd></div><div><dt>Domingo</dt><dd>Cerrado</dd></div></dl>
+      <div><a class="bt bt--blanco" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&amp;destination=Av.+Gabriela+Mistral+957,+Alerce,+Puerto+Montt">Cómo llegar</a><button class="bt bt--borde" type="button" data-ver-mapa="Av. Gabriela Mistral 957, Alerce, Puerto Montt">Ver mapa</button></div></div><div class="letrero__mapa" hidden></div></article>
+  </div>
+  <div class="dudas"><h3>Antes de venir</h3><div>
+    <details><summary>¿Puedo pagar en la web?</summary><p>No. Aquí consultas precios y pides hora. Pagas en el local al retirar o cuando termina el servicio.</p></details>
+    <details><summary>¿Cómo sé el precio?</summary><p>Agrega los productos a tu lista y envíala por WhatsApp. Te respondemos con precio y disponibilidad.</p></details>
+    <details><summary>¿Y si no encuentro mi repuesto?</summary><p>Mándanos por WhatsApp la marca, el modelo, el año y, si puedes, una foto de la pieza. Te decimos si lo tenemos o si se puede pedir.</p></details>
+  </div></div>
+</section>
+</main>
+
+<footer class="pie">
+  <p class="pie__marca" aria-hidden="true">AutoCarSur</p>
+  <div class="pie__fila"><p><a href="https://wa.me/56959218954" target="_blank" rel="noopener">WhatsApp +56 9 5921 8954</a><br>Violeta Parra: todos los días<br>Gabriela Mistral: lunes a sábado<br><a href="#locales">Ver horarios</a></p><p><a href="https://www.instagram.com/autocarsurltda/" target="_blank" rel="noopener">Instagram @autocarsurltda</a><br>Alerce, Puerto Montt</p>
+  <p class="pie__leg">© 2026 AutoCarSur. Fotos de productos referenciales. Imágenes del auto, el aceite y la lluvia generadas con IA; son referenciales.</p></div>
+</footer>
+
+<a class="wa" id="wa" href="https://wa.me/56959218954?text=Hola%20AutoCarSur%2C%20tengo%20una%20consulta." target="_blank" rel="noopener" aria-label="Escribir por WhatsApp"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3a13 13 0 0 0-11.2 19.6L3 29l6.6-1.7A13 13 0 1 0 16 3Zm0 23.6a10.6 10.6 0 0 1-5.4-1.5l-.4-.2-3.9 1 1-3.8-.2-.4A10.6 10.6 0 1 1 16 26.6Zm5.8-7.9c-.3-.2-1.9-.9-2.2-1s-.5-.2-.7.2-.8 1-1 1.2-.4.2-.7 0a8.7 8.7 0 0 1-4.3-3.8c-.3-.6.3-.5.9-1.7.1-.2 0-.4 0-.5l-1-2.4c-.3-.6-.5-.5-.7-.5h-.6a1.2 1.2 0 0 0-.9.4 3.6 3.6 0 0 0-1.1 2.7 6.3 6.3 0 0 0 1.3 3.3 14.4 14.4 0 0 0 5.5 4.9c2 .9 2.8.9 3.8.8a3.3 3.3 0 0 0 2.1-1.5 2.7 2.7 0 0 0 .2-1.5c0-.2-.3-.3-.6-.4Z"/></svg></a>
+
+<dialog class="cot" id="cot" aria-labelledby="cot-t">
+  <div class="cot__cab"><h2 id="cot-t">Tu cotización</h2><button type="button" data-cerrar-cot aria-label="Cerrar">×</button></div>
+  <p class="cot__vacio" id="cot-vacio">Todavía no agregas nada. Busca en el catálogo y toca «Agregar».</p>
+  <ul id="cot-items"></ul>
+  <form id="form-cot" class="orden" novalidate hidden>
+    <label>Nombre<input name="nombre" autocomplete="name" required maxlength="60"></label>
+    <label>WhatsApp<input name="telefono" type="tel" autocomplete="tel" required maxlength="16" placeholder="+56 9"></label>
+    <label class="w2">Retiro en<select name="local"><option>Violeta Parra</option><option>Gabriela Mistral</option></select></label>
+    <p class="w2" id="cot-ferre" hidden>Tu cotización tiene ferretería, que se retira solo en Violeta Parra.</p>
+    <label class="trampa" aria-hidden="true">No llenar<input name="web" tabindex="-1" autocomplete="off"></label>
+    <button class="bt bt--rojo w2" type="submit">Consultar por WhatsApp</button>
+  </form>
+  <div id="cot-listo" hidden><p class="cot__num">Tu consulta está lista</p><p>Envíala por WhatsApp y un vendedor te responde con precio y disponibilidad.</p>
+    <a class="bt bt--rojo" id="cot-wa" target="_blank" rel="noopener">Enviar por WhatsApp</a><button class="bt bt--linea" type="button" id="cot-nueva">Empezar otra</button></div>
+  <p class="msg" id="cot-msg" role="status"></p>
+</dialog>
+<div class="aviso" id="aviso" role="status" aria-live="polite"></div>
+
+<script defer src="config.js?v=2"></script>
+<script defer src="assets/catalogo.js?v=1"></script>
+<script defer src="iconos-productos.js?v=1"></script>
+<script defer src="main.js?v=i1"></script>
+<script defer src="puerta.js?v=1"></script>
+</body>
+</html>

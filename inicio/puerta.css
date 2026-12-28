@@ -1,0 +1,51 @@
+.puerta,.ferin{display:none}
+.cab{top:0}
+[data-mundo=puerta] main>:not(.puerta),[data-mundo=puerta] .pie,[data-mundo=puerta] .wa,[data-mundo=puerta] .cab__nav,[data-mundo=puerta] .cab__menu,[data-mundo=puerta] .cab__cot,[data-mundo=puerta] .mundos{display:none!important}
+[data-mundo=autos] :is(#ferreteria,[data-solo=ferreteria],.lineas),[data-mundo=ferreteria] :is(#inicio,#anatomia,#aceite,#tablero,#taller,.letrero--2,[data-solo=autos],.lineas){display:none!important}
+
+.puerta{position:relative;height:100vh;height:100svh;min-height:560px}
+[data-mundo=puerta] .puerta{display:grid;grid-template-columns:1fr 1fr}
+[data-mundo=puerta] .cab{justify-content:center;pointer-events:none;background:linear-gradient(rgba(0,0,0,.75),transparent);top:0}
+[data-mundo=puerta] .cab__marca{margin:0;pointer-events:auto}
+.puerta h1{position:absolute;z-index:2;top:92px;left:0;right:0;text-align:center;font-size:clamp(1.5rem,3.2vw,2.6rem);text-shadow:0 2px 16px rgba(0,0,0,.8);pointer-events:none}
+.puerta__lado{position:relative;overflow:hidden;text-decoration:none;display:flex;align-items:flex-end;padding:var(--pad);min-width:0}
+.puerta__lado--autos>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .8s var(--sal)}
+.puerta__lado--autos::after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(5,7,10,.2) 40%,rgba(5,7,10,.92))}
+.puerta__lado--ferre{background:var(--rojo) radial-gradient(circle,#8d1c18 0 3px,transparent 3.6px) center/44px 44px}
+.puerta__tools{position:absolute;left:var(--pad);right:var(--pad);top:24%;display:grid;grid-template-columns:1fr 1fr;gap:16px;max-width:430px;margin:0 auto;transition:transform .8s var(--sal)}
+@media(min-width:701px) and (max-width:1100px){.puerta__tools{top:21%;max-width:300px}}
+.puerta__tools img,.ferin__tools img{width:100%;height:auto;aspect-ratio:1;border-radius:10px;background:#fff;box-shadow:0 18px 30px rgba(0,0,0,.35)}
+.puerta__txt{position:relative;z-index:1;display:grid;gap:10px;justify-items:start}
+.puerta__txt strong{font:400 clamp(2rem,4.6vw,4.2rem)/1 var(--exp)}
+.puerta__txt em{font-style:normal;font-weight:500;font-size:1.05rem}
+.puerta__txt b{background:#fff;color:var(--negro);border-radius:6px;padding:12px 26px;margin-top:6px}
+.puerta__lado:hover>img,.puerta__lado:hover .puerta__tools{transform:scale(1.04)}
+
+.mundos{display:flex;background:rgba(255,255,255,.14);border-radius:8px;padding:3px}
+.mundos a{text-decoration:none;font-weight:650;font-size:.9rem;padding:8px 12px;border-radius:6px}
+.mundos a[aria-current]{background:var(--rojo)}
+
+[data-mundo=ferreteria] main{display:flex;flex-direction:column}
+[data-mundo=ferreteria] .ferin{display:grid;order:-3;grid-template-columns:1.1fr 1fr;gap:40px;align-items:center;min-height:100svh;padding:130px var(--pad) 70px;background:var(--rojo) radial-gradient(circle,#8d1c18 0 3px,transparent 3.6px) center top/44px 44px}
+[data-mundo=ferreteria] .muro{order:-2}
+[data-mundo=ferreteria] .meson{order:-1}
+[data-mundo=ferreteria] .letreros{grid-template-columns:minmax(0,640px);justify-content:center}
+.ferin__txt{background:var(--rojo);box-shadow:0 0 0 18px var(--rojo);border-radius:2px}
+.ferin h1{font-size:clamp(2.4rem,5.4vw,5rem)}
+.ferin p{margin:22px 0 26px;max-width:28em;font-size:1.16rem;font-weight:500}
+.ferin__tools{display:grid;grid-template-columns:1fr 1fr;gap:20px;max-width:520px;width:100%;justify-self:end}
+.ferin__tools img{animation:colgar .9s var(--sal) backwards}
+.ferin__tools img:nth-child(2){animation-delay:.1s}.ferin__tools img:nth-child(3){animation-delay:.2s}.ferin__tools img:nth-child(4){animation-delay:.3s}
+@keyframes colgar{from{opacity:0;transform:translateY(-60px) rotate(-6deg)}}
+
+@media(max-width:1180px){.cab{gap:14px}.cab__nav{gap:12px}.cab__marca span{display:none}}
+@media(max-width:700px){
+  [data-mundo=puerta] .puerta{grid-template-columns:1fr;grid-template-rows:1fr 1fr}
+  .puerta__tools{grid-template-columns:repeat(4,1fr);top:18px;gap:8px;left:16px;right:16px}
+  .puerta__txt{gap:6px}.puerta__txt b{padding:9px 20px}
+  [data-mundo=ferreteria] .ferin{grid-template-columns:1fr;min-height:0;padding-top:120px}
+  .ferin__tools{justify-self:center}
+  .cab{gap:10px}.cab__marca span{display:none}
+  [data-mundo=puerta] .cab__marca span{display:inline}
+  .mundos{margin-right:auto}.mundos a{padding:7px 8px;font-size:.8rem}.cab__cot{font-size:0;padding:0 8px;gap:0}.cab__cot b{font-size:.9rem}
+}
