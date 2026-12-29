@@ -86,7 +86,7 @@
 [data-mundo=puerta] .puerta{grid-template-columns:repeat(3,minmax(0,1fr))}
 .puerta__lado{padding-left:clamp(18px,2.8vw,52px);padding-right:clamp(18px,2.8vw,52px)}
 .puerta__lado--taller{background:linear-gradient(#08080a 58%,#2b422f)}
-.puerta__lado--taller .puerta__foto img{-webkit-mask-image:radial-gradient(closest-side,#000 78%,transparent);mask-image:radial-gradient(closest-side,#000 78%,transparent)}
+.puerta__lado--taller .puerta__foto img{border-radius:12px;box-shadow:0 24px 50px rgba(0,0,0,.55)}
 .puerta__txt strong{font-size:clamp(1.6rem,min(3.3vw,7.5vh),3.4rem)}
 .lavado{margin:18px 0 0;font-size:1.06rem;font-weight:500;max-width:46em}
 @media(max-width:700px){
@@ -100,3 +100,5 @@
   .puerta__txt em{font-size:.85rem}.puerta__txt b{padding:8px 16px;margin-top:2px;font-size:.95rem}
 }
 @media(max-width:700px) and (max-height:600px){.puerta__txt em{display:none}}
+@media(max-width:700px){.puerta__lado--taller .puerta__txt{flex-basis:42%}.puerta__lado--taller{padding-right:12px}}
+@media(max-width:340px){.puerta__lado--taller .puerta__txt{flex-basis:48%}.puerta__txt strong{font-size:1.15rem}.puerta__txt b{padding:8px 10px;font-size:.85rem}}
