@@ -81,3 +81,22 @@
 @media(max-height:720px){.ferin__txt p{display:none}.ferin__fijo{padding-top:84px}}
 @media(prefers-reduced-motion:reduce){[data-mundo=ferreteria] .ferin{height:auto}.ferin__fijo{position:static;height:auto;min-height:100svh}}
 @media(max-width:700px) and (max-height:600px){.tabla{width:min(100%,max(160px,calc((100svh - 330px)*4/5)))}}
+
+/* tercera puerta: taller y carwash */
+[data-mundo=puerta] .puerta{grid-template-columns:repeat(3,minmax(0,1fr))}
+.puerta__lado{padding-left:clamp(18px,2.8vw,52px);padding-right:clamp(18px,2.8vw,52px)}
+.puerta__lado--taller{background:linear-gradient(#08080a 58%,#2b422f)}
+.puerta__lado--taller .puerta__foto img{-webkit-mask-image:radial-gradient(closest-side,#000 78%,transparent);mask-image:radial-gradient(closest-side,#000 78%,transparent)}
+.puerta__txt strong{font-size:clamp(1.6rem,min(3.3vw,7.5vh),3.4rem)}
+.lavado{margin:18px 0 0;font-size:1.06rem;font-weight:500;max-width:46em}
+@media(max-width:700px){
+  [data-mundo=puerta] .puerta{grid-template-columns:minmax(0,1fr);grid-template-rows:repeat(3,minmax(0,1fr))}
+  .puerta__lado,.puerta__lado--autos{flex-direction:row-reverse;align-items:center;padding:8px 16px;gap:10px}
+  .puerta__lado--autos{padding-top:56px}
+  .puerta__foto{align-self:stretch}
+  .puerta__txt{flex:0 0 48%;gap:6px}
+  .puerta__txt strong{font-size:min(1.45rem,6.4vw,4.2vh)}
+  .puerta__txt strong br{display:initial}
+  .puerta__txt em{font-size:.85rem}.puerta__txt b{padding:8px 16px;margin-top:2px;font-size:.95rem}
+}
+@media(max-width:700px) and (max-height:600px){.puerta__txt em{display:none}}

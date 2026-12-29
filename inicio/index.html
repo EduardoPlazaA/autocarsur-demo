@@ -12,7 +12,7 @@
 <link rel="apple-touch-icon" href="assets/logo-1024.png?v=2">
 <link rel="preload" href="assets/fuentes/archivo-expandida.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="estilos.css?v=k10">
-<link rel="stylesheet" href="puerta.css?v=7">
+<link rel="stylesheet" href="puerta.css?v=8">
 </head>
 <body>
 <a class="salto" href="#catalogo">Saltar al catálogo</a>
@@ -32,7 +32,8 @@
 <main>
 <section class="puerta" id="puerta" aria-labelledby="pu-t">
   <h1 id="pu-t">¿Qué andas buscando?</h1>
-  <a class="puerta__lado puerta__lado--autos" href="?ver=repuestos"><span class="puerta__foto"><img src="assets/kia/rio-cerca.webp" alt="Kia Rio 5 rojo" width="960" height="540"></span><span class="puerta__txt"><strong>Repuestos <br>de auto</strong><em>Repuestos, lubricantes y taller</em><b>Entrar</b></span></a>
+  <a class="puerta__lado puerta__lado--autos" href="?ver=repuestos"><span class="puerta__foto"><img src="assets/kia/rio-cerca.webp" alt="Kia Rio 5 rojo" width="960" height="540"></span><span class="puerta__txt"><strong>Repuestos <br>de auto</strong><em>Repuestos y lubricantes</em><b>Entrar</b></span></a>
+  <a class="puerta__lado puerta__lado--taller" href="?ver=repuestos#reserva"><span class="puerta__foto"><img src="assets/kia/taller.webp" alt="Auto abierto en piezas: motor, frenos, suspensión y ruedas" width="1280" height="720"></span><span class="puerta__txt"><strong>Taller <br>y Carwash</strong><em>En Gabriela Mistral</em><b>Agendar hora</b></span></a>
   <a class="puerta__lado puerta__lado--ferre" href="?ver=ferreteria"><span class="puerta__foto"><img src="assets/tablero/lleno.webp" alt="Herramientas colgadas en un tablero rojo" width="1440" height="810"></span><span class="puerta__txt"><strong>Ferretería</strong><em>Herramientas en Violeta Parra</em><b>Entrar</b></span></a>
 </section>
 
@@ -131,9 +132,10 @@
     <label class="odo__barra"><span class="sr">Kilometraje</span><input type="range" id="km" min="5000" max="200000" step="1000" value="38000"></label>
   </div>
   <ul class="pauta" id="pauta"></ul>
-  <div class="reserva">
+  <div class="reserva" id="reserva">
     <div class="reserva__txt"><h3>Trae el auto a Gabriela Mistral</h3><p>Elige servicio, día y horario preferido. La hora queda tomada cuando te la confirmamos por WhatsApp; pagas cuando esté listo.</p>
-      <p class="reserva__toca" id="toca" hidden></p></div>
+      <p class="reserva__toca" id="toca" hidden></p>
+      <p class="lavado">También lavamos tu auto: Carwash en Gabriela Mistral. <a href="https://wa.me/56959218954?text=Hola%20AutoCarSur%2C%20quiero%20consultar%20por%20el%20carwash." target="_blank" rel="noopener">Consulta horario y valores por WhatsApp</a>.</p></div>
     <form id="form-agenda" class="orden" novalidate>
       <label class="w2">Servicio<select name="servicio" required><option value="">Elige un servicio</option><option>Cambio de aceite y filtros</option><option>Pastillas y discos de freno</option><option>Batería y sistema eléctrico</option><option>Mantención preventiva</option><option>Diagnóstico / otro</option></select></label>
       <label>Marca<select name="marca" required><option value="">Marca</option><option>Toyota</option><option>Chevrolet</option><option>Hyundai</option><option>Kia</option><option>Nissan</option><option>Suzuki</option><option>Mazda</option><option>Peugeot</option><option>Mitsubishi</option><option>Ford</option><option>Chery</option><option>Great Wall</option><option>Otra</option></select></label>
@@ -153,7 +155,7 @@
 <section class="locales" id="locales" aria-labelledby="loc-t">
   <div class="locales__cab"><h2 id="loc-t">Dos locales, los dos en Alerce.</h2><p>Cada local tiene su propio horario. En feriados cambia: si abrimos, lo avisamos en <a href="https://www.instagram.com/autocarsurltda/" target="_blank" rel="noopener">Instagram @autocarsurltda</a>.</p></div>
   <div class="letreros">
-    <article class="letrero"><div class="letrero__placa"><h3>Violeta Parra</h3><p>Av. Violeta Parra 5191, Local 22</p><p class="letrero__que">Ferretería y Repuestos</p>
+    <article class="letrero"><div class="letrero__placa"><h3>Violeta Parra</h3><p>Av. Violeta Parra 5191, Locales 3 y 4</p><p class="letrero__que">Ferretería y Repuestos</p>
       <p class="letrero__ahora" data-local="vp" hidden></p><dl class="letrero__hor"><div><dt>Lunes a viernes</dt><dd>09:00 a 19:30</dd></div><div><dt>Sábado</dt><dd>10:00 a 18:30</dd></div><div><dt>Domingo</dt><dd>10:30 a 17:00</dd></div></dl>
       <div><a class="bt bt--blanco" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&amp;destination=Av.+Violeta+Parra+5191,+Alerce,+Puerto+Montt">Cómo llegar</a><button class="bt bt--borde" type="button" data-ver-mapa="Av. Violeta Parra 5191, Alerce, Puerto Montt">Ver mapa</button></div></div><div class="letrero__mapa" hidden></div></article>
     <article class="letrero letrero--2"><div class="letrero__placa"><h3>Gabriela Mistral</h3><p>Av. Gabriela Mistral 957</p><p class="letrero__que">Repuestos, Taller y Carwash</p>
